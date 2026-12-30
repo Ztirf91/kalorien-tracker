@@ -2,9 +2,9 @@
 
 Kalorien-Tracker fürs Handy: Essen fotografieren, die KI schätzt Mengen und Nährwerte, du korrigierst, fertig. Installierbar als PWA, ohne Konto. Einträge liegen auf dem Gerät und gehen nur auf Wunsch zusätzlich in eine eigene Google-Tabelle.
 
-| Tagebuch | Auswertung | Verlauf | Gewicht |
-|---|---|---|---|
-| ![Tagesstand mit Kalorienring und Makros](docs/tagebuch.png) | ![Geschätzte Mahlzeit mit Rückfrage und Kalorienspanne](docs/auswertung.png) | ![Kalorien der letzten 30 Tage](docs/verlauf.png) | ![Gewichtstrend mit Zielgewicht](docs/gewicht.png) |
+| Tagebuch | Auswertung | Getränke | Verlauf | Gewicht |
+|---|---|---|---|---|
+| ![Tagesstand als Teller mit Kalorien, Getränken und Makros](docs/tagebuch.png) | ![Geschätzte Mahlzeit mit Rückfrage und Kalorienspanne](docs/auswertung.png) | ![Auswahl von Getränken mit Größe und Kalorien](docs/getraenke.png) | ![Kalorien der letzten 30 Tage](docs/verlauf.png) | ![Gewichtstrend mit Zielgewicht](docs/gewicht.png) |
 
 Die Screenshots zeigen Beispieldaten und einen gezeichneten Teller.
 
@@ -33,7 +33,7 @@ Einige Entscheidungen dahinter:
 - **Übertragung ohne doppelte Zeilen.** Die App merkt sich, was schon in der Tabelle steht, und schickt nur geänderte Tage. Ein Apps Script ersetzt sie dort. Bricht etwas ab, holt der nächste Versuch es nach.
 - **Nährwerte pro 100 g.** So lassen sich Mengen ändern, ohne die KI noch einmal zu fragen.
 - **Gewichtstrend als lokale Regression** statt gleitendem Durchschnitt, der bei stetiger Abnahme hinterherhinkt.
-- **Tests ohne Kosten.** Unit- und Ablauf-Tests laufen gegen eine nachgebaute OpenAI-Schnittstelle, auch offline und auf 320 px Breite.
+- **Tests ohne Kosten.** Unit- und Ablauf-Tests laufen gegen nachgebaute Schnittstellen von OpenAI und Google, auch offline und auf 320 px Breite.
 
 ## Veröffentlichen
 
