@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { exportBackup, exportCsv, importBackup } from '../../src/lib/backup';
-import { db, deleteMeal, saveMeal, saveProfile, type Meal } from '../../src/lib/db';
+import { db, deleteMeal, raeumeFotosAuf, saveMeal, saveProfile, type Meal } from '../../src/lib/db';
 import { summarize } from '../../src/lib/history';
 import { lastDays } from '../../src/lib/dates';
 import { tageskompass } from '../../src/lib/tageskompass';
@@ -39,6 +39,24 @@ describe('Sicherung', () => {
     expect(await db.meals.count()).toBe(0); expect(await db.photos.count()).toBe(0);
     await undo();
     expect(await db.meals.count()).toBe(1); expect(await db.photos.count()).toBe(1);
+  });
+});
+
+describe('Alte Fotos', () => {
+  it('verschwinden nach 30 Tagen, Mahlzeiten, Werte und offene Fotos bleiben', async () => {
+    const T = 86_400_000, jetzt = 100 * T, foto = () => new Blob(['x']);
+    await saveMeal(meal({ id: 'alt', zeit: jetzt - 31 * T }), foto());
+    await saveMeal(meal({ id: 'genau30', zeit: jetzt - 30 * T }), foto());
+    await saveMeal(meal({ id: 'offen', zeit: jetzt - 90 * T, offen: true, items: [] }), foto());
+    // Heute für einen lange vergangenen Tag eingetragen: Das Foto ist neu.
+    await saveMeal(meal({ id: 'nachgetragen', datum: '1970-01-02', zeit: jetzt }), foto());
+    await saveMeal(meal({ id: 'ohne', zeit: 1 }));
+    const vorher = await db.meals.get('alt');
+    expect(await raeumeFotosAuf(jetzt)).toBe(1);
+    expect((await db.photos.toCollection().primaryKeys()).sort()).toEqual(['genau30', 'nachgetragen', 'offen']);
+    expect(await db.meals.count()).toBe(5);
+    expect(await db.meals.get('alt')).toEqual({ ...vorher, hatFoto: false });
+    expect(await raeumeFotosAuf(jetzt)).toBe(0);
   });
 });
 

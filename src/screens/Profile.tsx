@@ -4,7 +4,7 @@ import { CodeForm } from '../components/Analyzer';
 import { H2, MacroBars, NumField, Title } from '../components/ui';
 import { deliver, exportBackup, exportCsv, importBackup } from '../lib/backup';
 import { dayKey } from '../lib/dates';
-import { db, saveProfile } from '../lib/db';
+import { db, FOTO_TAGE, saveProfile } from '../lib/db';
 import { n0 } from '../lib/format';
 import { kcalFloor, targetFor, type Profile } from '../lib/nutrition';
 import { schalteTabelle, uebertrage, useTabelle } from '../lib/tabelle';
@@ -105,7 +105,7 @@ export function ProfileScreen() {
           try { toast({ text: `${await importBackup(await f.text())} Mahlzeiten eingespielt` }); } catch (x) { setErr((x as Error).message); }
           el.value = '';
         }} /></label>
-        <p className="text-sm text-leise">Einspielen ersetzt alles, was gerade in der App steht.</p>
+        <p className="text-sm text-leise">Einspielen ersetzt alles, was gerade in der App steht. Um Platz zu sparen, löscht die App Fotos nach {FOTO_TAGE} Tagen, Mahlzeiten und Werte bleiben. Willst du Fotos länger behalten, sichere sie vorher.</p>
         {mode !== 'kcal' && <p role="alert" className="text-eiweiss empty:hidden">{err}</p>}
       </section>
 

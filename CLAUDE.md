@@ -38,6 +38,7 @@ Ohne Playwright-Chromium geht installiertes Chrome: `PW_CHROMIUM` auf den Pfad d
 - **Früherer Name „tellerblick“** bleibt als Datenbankname, in Sicherungen und als Vercel-Projekt. Umbenennen macht vorhandene Einträge unerreichbar.
 - **Datenbank:** Auf den Geräten liegen echte Daten ohne Serverkopie. `db.version(1)` nicht ändern, sondern eine neue Version ergänzen. Neue Felder auch in das Schema in `backup.ts` aufnehmen, sonst gehen sie beim Einspielen verloren. Alte Sicherungen müssen lesbar bleiben.
 - **Content-Security-Policy** (`vercel.json`) gilt nur auf Vercel, Verstöße fallen lokal nicht auf. Kein `eval`, keine fremden Skripte, Schriften oder Adressen; Zod im Browser bleibt `jitless`.
+- **Fotos** löscht `raeumeFotosAuf()` beim Start nach 30 Tagen, gezählt ab `zeit`. Mahlzeiten und noch nicht ausgewertete Fotos (`offen`) nie automatisch löschen.
 - **Getränke** sind Items mit `getraenk: true`, `gramm` steht dann für ml. Keine eigene Tabelle.
 - **Google-Tabelle:** Die App schickt ganze Tage und merkt sich den Stand in `uebertragen`. Was dort steht und lokal fehlt, gilt als gelöscht. Wer Daten in großen Mengen ersetzt oder löscht, muss `uebertragen` mit leeren und `geraet` erneuern.
 - **Navigation** läuft über Hash-Routen in `src/lib/route.ts`, kein Router-Paket.

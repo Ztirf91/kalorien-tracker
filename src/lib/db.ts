@@ -56,6 +56,15 @@ export const deleteMeal = (id: string) =>
       if (voll) await db.volleTage.put(voll);
     };
   });
+export const FOTO_TAGE = 30;
+/** Löscht Fotos, deren Eintrag älter als 30 Tage ist. Mahlzeit und Werte bleiben, noch nicht ausgewertete Fotos auch. */
+export const raeumeFotosAuf = (jetzt = Date.now()) =>
+  db.transaction('rw', db.meals, db.photos, async () => {
+    const alt = await db.meals.where('zeit').below(jetzt - FOTO_TAGE * 86_400_000).filter((m) => !!m.hatFoto && !m.offen).primaryKeys();
+    await db.photos.bulkDelete(alt);
+    await db.meals.where('id').anyOf(alt).modify({ hatFoto: false });
+    return alt.length;
+  });
 export const repeatMeal = (m: Meal, datum: string, slot: Slot) =>
   saveMeal({ id: uid(), datum, zeit: Date.now(), slot, titel: m.titel, quelle: 'wiederholt', items: m.items.map((i) => ({ ...i, id: uid() })) });
 

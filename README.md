@@ -18,6 +18,7 @@ Die Screenshots zeigen Beispieldaten und einen gezeichneten Teller.
 - **Verlauf und Gewichtstrend:** Aus Tagebuch und Waage schätzt die App nach einigen Wochen den tatsächlichen Verbrauch.
 - **Getränke mit zwei Tipps:** Bier, Wein, Cocktails und mehr mit Größe und Anzahl. Das Tagebuch zeigt, wie viele Kalorien davon getrunken sind.
 - **Offline nutzbar:** Einträge von Hand gehen immer, Fotos lassen sich merken und später auswerten.
+- **Wenig Speicher:** Fotos werden verkleinert und nach 30 Tagen gelöscht, Mahlzeiten und Werte bleiben.
 - **Eigene Daten:** Sicherung als Datei, Export für Excel, Tagessummen der letzten 7 Tage per Knopf in die Zwischenablage (für meinen Tagesplaner). Auf Wunsch automatische Übertragung in eine private Google-Tabelle.
 
 ## Technik

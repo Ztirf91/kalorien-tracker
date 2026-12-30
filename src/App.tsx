@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { CalendarDays, ChartColumn, Scale, SlidersHorizontal } from 'lucide-react';
 import { useEffect } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
-import { db } from './lib/db';
+import { db, raeumeFotosAuf } from './lib/db';
 import { useRoute } from './lib/route';
 import { beobachte } from './lib/tabelle';
 import { hideToast, useToast } from './lib/toast';
@@ -47,6 +47,7 @@ export function App() {
     if (['neu', 'mahlzeit', 'trinken'].includes(seite)) hideToast(); // darf dort keine Taste verdecken
   }, [seite, arg]);
   useEffect(() => beobachte(), []);
+  useEffect(() => { raeumeFotosAuf().catch(() => {}); }, []); // klappt es nicht, dann beim nächsten Start
   if (settings === undefined) return null;
   if (!settings?.profil) return <main className="mx-auto max-w-md px-4 pb-10"><Onboarding /></main>;
 
