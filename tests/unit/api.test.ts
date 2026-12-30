@@ -1,6 +1,7 @@
 import type { Server } from 'node:http';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { handleAnalyze, resetLimits } from '../../server/analyze';
+import { handleAnalyze } from '../../server/analyze';
+import { resetLimits } from '../../server/schutz';
 // @ts-expect-error reine JS-Hilfe
 import { last, mock } from '../mock-openai.mjs';
 

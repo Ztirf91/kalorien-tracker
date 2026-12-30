@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { db } from './db';
+import { uid } from './format';
 import { itemTotals } from './nutrition';
 
 // Ohne eval, das die Content-Security-Policy verbietet.
@@ -18,7 +19,7 @@ const Backup = z.object({
     offen: z.boolean().optional(), hinweis: z.string().optional(), hatFoto: z.boolean().optional(),
     items: z.array(z.object({
       id: z.string(), name: z.string(), gramm: num, gramm_min: num.optional(), gramm_max: num.optional(),
-      kcal_100: num, eiweiss_100: num, kohlenhydrate_100: num, fett_100: num, unsicher: z.boolean().optional(),
+      kcal_100: num, eiweiss_100: num, kohlenhydrate_100: num, fett_100: num, unsicher: z.boolean().optional(), getraenk: z.boolean().optional(),
     })),
   })),
   weights: z.array(z.object({ datum: day, kg: num })),
@@ -63,15 +64,16 @@ export async function importBackup(text: string) {
   if (!r.success) throw new Error('Die Sicherung ist beschädigt oder stammt aus einer anderen App.');
   const b = r.data;
   const photos = b.photos.map((p) => ({ id: p.id, blob: dataUrlToBlob(p.bild) }));
-  await db.transaction('rw', [db.meals, db.photos, db.weights, db.targets, db.volleTage, db.settings], async () => {
-    await Promise.all([db.meals.clear(), db.photos.clear(), db.weights.clear(), db.targets.clear(), db.volleTage.clear()]);
+  await db.transaction('rw', [db.meals, db.photos, db.weights, db.targets, db.volleTage, db.uebertragen, db.settings], async () => {
+    await Promise.all([db.meals.clear(), db.photos.clear(), db.weights.clear(), db.targets.clear(), db.volleTage.clear(), db.uebertragen.clear()]);
     await db.meals.bulkPut(b.meals);
     await db.photos.bulkPut(photos);
     await db.weights.bulkPut(b.weights);
     await db.targets.bulkPut(b.targets);
     await db.volleTage.bulkPut(b.volleTage);
     const old = await db.settings.get('ich');
-    await db.settings.put({ ...old, id: 'ich', profil: b.profil });
+    // Neue Gerätekennung: Was in der Sicherung fehlt, soll in der Google-Tabelle nicht als gelöscht gelten.
+    await db.settings.put({ ...old, id: 'ich', profil: b.profil, ...(old?.geraet && { geraet: uid() }) });
   });
   return b.meals.length;
 }

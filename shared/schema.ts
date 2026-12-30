@@ -11,6 +11,7 @@ export const FoodItem = z.object({
   kohlenhydrate_100: z.number(),
   fett_100: z.number(),
   alkohol: z.boolean(),
+  getraenk: z.boolean(),
   unsicher: z.boolean(),
 });
 

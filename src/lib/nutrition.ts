@@ -9,6 +9,8 @@ export interface Item {
   kohlenhydrate_100: number;
   fett_100: number;
   unsicher?: boolean;
+  /** Zählt als Getränk, gramm steht dann für ml */
+  getraenk?: boolean;
 }
 export interface Totals { kcal: number; eiweiss: number; kohlenhydrate: number; fett: number }
 export const ZERO: Totals = { kcal: 0, eiweiss: 0, kohlenhydrate: 0, fett: 0 };

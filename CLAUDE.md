@@ -1,6 +1,6 @@
 # Kalorien-Tracker
 
-PWA: Essen fotografieren, KI schätzt Mengen und Nährwerte, Person korrigiert, Tagebuch und Verlauf liegen nur auf dem Gerät. Veröffentlichen, Handy-Installation und Rechenannahmen stehen in `README.md`.
+PWA: Essen fotografieren, KI schätzt Mengen und Nährwerte, Person korrigiert, Tagebuch und Verlauf liegen auf dem Gerät. Freiwillig überträgt die App sie in eine private Google-Tabelle. Veröffentlichen, Handy-Installation und Rechenannahmen stehen in `README.md`.
 
 ## Befehle
 
@@ -23,8 +23,9 @@ Ohne Playwright-Chromium geht installiertes Chrome: `PW_CHROMIUM` auf den Pfad d
 
 ## Aufbau
 
-- `server/analyze.ts` enthält die ganze Serverlogik. `api/analyze.ts` (Vercel) und das Plugin in `vite.config.ts` (lokal) rufen sie nur auf.
-- `shared/schema.ts` ist der Vertrag zwischen App, Server und KI.
+- `server/` enthält die ganze Serverlogik: `analyze.ts` (KI), `tabelle.ts` (Google-Tabelle), `schutz.ts` (Zugangscode, Limits). `api/` (Vercel) und das Plugin in `vite.config.ts` (lokal) rufen sie nur auf.
+- `shared/` enthält die Verträge: `schema.ts` zwischen App, Server und KI, `tabelle.ts` für die Übertragung.
+- `google/tabelle.gs` läuft in Google Apps Script, nicht hier. Änderungen muss die Person dort selbst einfügen und neu bereitstellen.
 - `src/lib/` enthält Logik ohne React, `src/screens/` die Seiten, `src/components/` gemeinsame Bausteine.
 
 ## Regeln, die man dem Code nicht sofort ansieht
@@ -37,6 +38,8 @@ Ohne Playwright-Chromium geht installiertes Chrome: `PW_CHROMIUM` auf den Pfad d
 - **Früherer Name „tellerblick“** bleibt als Datenbankname, in Sicherungen und als Vercel-Projekt. Umbenennen macht vorhandene Einträge unerreichbar.
 - **Datenbank:** Auf den Geräten liegen echte Daten ohne Serverkopie. `db.version(1)` nicht ändern, sondern eine neue Version ergänzen. Neue Felder auch in das Schema in `backup.ts` aufnehmen, sonst gehen sie beim Einspielen verloren. Alte Sicherungen müssen lesbar bleiben.
 - **Content-Security-Policy** (`vercel.json`) gilt nur auf Vercel, Verstöße fallen lokal nicht auf. Kein `eval`, keine fremden Skripte, Schriften oder Adressen; Zod im Browser bleibt `jitless`.
+- **Getränke** sind Items mit `getraenk: true`, `gramm` steht dann für ml. Keine eigene Tabelle.
+- **Google-Tabelle:** Die App schickt ganze Tage und merkt sich den Stand in `uebertragen`. Was dort steht und lokal fehlt, gilt als gelöscht. Wer Daten in großen Mengen ersetzt oder löscht, muss `uebertragen` mit leeren und `geraet` erneuern.
 - **Navigation** läuft über Hash-Routen in `src/lib/route.ts`, kein Router-Paket.
 
 ## Oberfläche
@@ -52,5 +55,6 @@ Ohne Playwright-Chromium geht installiertes Chrome: `PW_CHROMIUM` auf den Pfad d
 - `.env` nicht lesen, ausgeben oder committen. Neue Variablen ohne Wert in `.env.example` eintragen.
 - `OPENAI_API_KEY` bleibt auf dem Server: nie in `src/` und nie mit `VITE_`-Präfix.
 - Zugangscode-Prüfung und Auswertungslimit nicht lockern. Der Zugangscode gehört nicht in Sicherungen, Fotos und Eingaben nicht in Logs.
+- In die Google-Tabelle gehen keine Fotos, Hinweise und Zutaten. `TABELLE_SCHLUESSEL` steht im Inhalt der Anfrage, nie in einer Adresse. Das Repo ist öffentlich: keine Tabellen-Links und keine Gesundheitsdaten hinein.
 - Die Gesundheitsgrenzen in `nutrition.ts` (Mindestkalorien, kein Untergewicht als Ziel, ab 18) nur nach Rückfrage ändern.
 - Nicht ohne ausdrücklichen Auftrag veröffentlichen (`vercel --prod`).

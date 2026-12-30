@@ -19,7 +19,9 @@ export interface Meal {
 /** Ein Eintrag heißt: Die Person hat den Tag selbst als vollständig markiert. */
 export interface VollerTag { datum: string }
 export interface Photo { id: string; blob: Blob }
-export interface Settings { id: 'ich'; profil?: Profile; code?: string }
+/** Zuletzt in die Google-Tabelle übertragener Stand, damit nur Änderungen gesendet werden. */
+export interface Uebertragen { was: string; stand: string }
+export interface Settings { id: 'ich'; profil?: Profile; code?: string; tabelle?: boolean; geraet?: string; uebertragenAm?: number }
 
 // Früherer Name der App. Nie ändern, sonst sind alle Einträge auf den Geräten unerreichbar.
 export const db = new Dexie('tellerblick') as Dexie & {
@@ -29,9 +31,11 @@ export const db = new Dexie('tellerblick') as Dexie & {
   targets: EntityTable<Target, 'ab'>;
   settings: EntityTable<Settings, 'id'>;
   volleTage: EntityTable<VollerTag, 'datum'>;
+  uebertragen: EntityTable<Uebertragen, 'was'>;
 };
 db.version(1).stores({ meals: 'id, datum, zeit', photos: 'id', weights: 'datum', targets: 'ab', settings: 'id' });
 db.version(2).stores({ volleTage: 'datum' });
+db.version(3).stores({ uebertragen: 'was' });
 
 export const saveMeal = (meal: Meal, photo?: Blob) =>
   db.transaction('rw', db.meals, db.photos, async () => {

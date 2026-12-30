@@ -6,7 +6,7 @@ import { uid } from '../lib/format';
 import type { Item } from '../lib/nutrition';
 import { Field, Notice } from './ui';
 
-export const toItems = (a: Analysis): Item[] => a.positionen.map(({ alkohol: _, ...p }) => ({ ...p, id: uid() }));
+export const toItems = (a: Analysis): Item[] => a.positionen.map(({ alkohol: _, getraenk, ...p }) => ({ ...p, ...(getraenk && { getraenk }), id: uid() }));
 
 /** Bündelt Auswertung, Ladezustand, Abbruch und Fehler für neue und gemerkte Mahlzeiten. */
 export function useAnalyzer(onResult: (a: Analysis) => void) {

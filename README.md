@@ -1,6 +1,6 @@
 # Kalorien-Tracker
 
-Kalorien-Tracker fürs Handy: Essen fotografieren, die KI schätzt Mengen und Nährwerte, du korrigierst, fertig. Installierbar als PWA, ohne Konto, alle Einträge bleiben auf dem Gerät.
+Kalorien-Tracker fürs Handy: Essen fotografieren, die KI schätzt Mengen und Nährwerte, du korrigierst, fertig. Installierbar als PWA, ohne Konto. Einträge liegen auf dem Gerät und gehen nur auf Wunsch zusätzlich in eine eigene Google-Tabelle.
 
 | Tagebuch | Auswertung | Verlauf | Gewicht |
 |---|---|---|---|
@@ -16,8 +16,9 @@ Die Screenshots zeigen Beispieldaten und einen gezeichneten Teller.
 - **Ehrliche Schätzung:** Statt nur einer Zahl gibt es eine Spanne, unsichere Zutaten sind markiert, jede Menge lässt sich korrigieren.
 - **Tagesziel** aus Körperdaten, Aktivität und gewünschtem Tempo, mit Schutz vor zu wenig Kalorien und Untergewicht.
 - **Verlauf und Gewichtstrend:** Aus Tagebuch und Waage schätzt die App nach einigen Wochen den tatsächlichen Verbrauch.
+- **Getränke mit zwei Tipps:** Bier, Wein, Cocktails und mehr mit Größe und Anzahl. Das Tagebuch zeigt, wie viele Kalorien davon getrunken sind.
 - **Offline nutzbar:** Einträge von Hand gehen immer, Fotos lassen sich merken und später auswerten.
-- **Eigene Daten:** Sicherung als Datei, Export für Excel, Tagessummen der letzten 7 Tage per Knopf in die Zwischenablage (für meinen Tagesplaner).
+- **Eigene Daten:** Sicherung als Datei, Export für Excel, Tagessummen der letzten 7 Tage per Knopf in die Zwischenablage (für meinen Tagesplaner). Auf Wunsch automatische Übertragung in eine private Google-Tabelle.
 
 ## Technik
 
@@ -26,8 +27,9 @@ React 19, TypeScript, Vite, Tailwind, Dexie (IndexedDB), Workbox, Zod, OpenAI Re
 Einige Entscheidungen dahinter:
 
 - **Kein Nutzerkonto, keine Datenbank auf dem Server.** Tagebuch und Fotos liegen in IndexedDB. Zum Auswerten geht das Foto verkleinert und ohne Metadaten wie den Aufnahmeort über den Server an OpenAI.
-- **Der API-Key bleibt auf dem Server.** Eine einzige Function nimmt Anfragen an, geschützt durch Zugangscode und Limits.
+- **Der API-Key bleibt auf dem Server.** Zwei Functions nehmen Anfragen an, geschützt durch Zugangscode und Limits.
 - **KI-Antworten werden geprüft.** Ein gemeinsames Zod-Schema legt das Format fest, danach fängt eine Plausibilitätsprüfung unmögliche Werte ab, etwa Kalorien, die nicht zu den Makros passen.
+- **Übertragung ohne doppelte Zeilen.** Die App merkt sich, was schon in der Tabelle steht, und schickt nur geänderte Tage. Ein Apps Script ersetzt sie dort. Bricht etwas ab, holt der nächste Versuch es nach.
 - **Nährwerte pro 100 g.** So lassen sich Mengen ändern, ohne die KI noch einmal zu fragen.
 - **Gewichtstrend als lokale Regression** statt gleitendem Durchschnitt, der bei stetiger Abnahme hinterherhinkt.
 - **Tests ohne Kosten.** Unit- und Ablauf-Tests laufen gegen eine nachgebaute OpenAI-Schnittstelle, auch offline und auf 320 px Breite.
@@ -49,6 +51,16 @@ npx vercel --prod
 - `OPENAI_API_KEY`: am besten ein eigenes OpenAI-Projekt mit eigenem Key und niedrigem Monatslimit.
 - `APP_ZUGANGSCODE`: denkst du dir aus, mindestens 8 Zeichen. Ohne ihn könnte jeder mit dem Link deine Tokens verbrauchen.
 - Änderst du eine Variable, danach noch einmal `npx vercel --prod`.
+
+## Google-Tabelle (freiwillig)
+
+1. Eine Google-Tabelle anlegen, dort *Erweiterungen > Apps Script* öffnen und den Inhalt von `google/tabelle.gs` einfügen.
+2. Die Funktion `einrichten` ausführen und den Zugriff erlauben. Im Protokoll steht danach der Schlüssel.
+3. *Bereitstellen > Neue Bereitstellung > Web-App*, ausführen als *Ich*, Zugriff *Jeder*. Ohne den Schlüssel nimmt das Skript nichts an.
+4. Adresse und Schlüssel als `TABELLE_URL` und `TABELLE_SCHLUESSEL` bei Vercel hinterlegen und neu veröffentlichen.
+5. In der App unter *Ziel & Daten* die Übertragung einschalten.
+
+Nach einer Änderung am Skript in Google eine neue Version derselben Bereitstellung veröffentlichen, sonst läuft die alte weiter.
 
 ## Aufs Handy
 
@@ -74,7 +86,9 @@ Die Tests nutzen eine nachgebaute OpenAI-Schnittstelle und kosten nichts.
 ## Aufbau
 
 - `server/analyze.ts`: Prompt, Zugangsschutz, Plausibilitätsprüfung der KI-Werte
-- `shared/schema.ts`: Datenformat zwischen App, Server und KI
+- `server/schutz.ts`: Zugangscode und Limits für alle Endpunkte
+- `server/tabelle.ts`, `google/tabelle.gs`, `src/lib/tabelle.ts`: Übertragung in die Google-Tabelle
+- `shared/`: Datenformate zwischen App, Server und KI
 - `src/lib/nutrition.ts`: Umsatzformel, Ziele, Trend, Rückrechnung des Verbrauchs
 - `src/lib/history.ts`: Auswertung im Verlauf
 - `src/screens/`: die Bildschirme

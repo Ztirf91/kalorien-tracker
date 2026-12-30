@@ -12,4 +12,5 @@ it('Einträge aus Version 1 der Datenbank bleiben erhalten', async () => {
   expect(await db.meals.count()).toBe(1);
   expect((await db.settings.get('ich'))?.code).toBe('x');
   expect(await db.volleTage.count()).toBe(0);
+  expect(await db.uebertragen.count()).toBe(0);
 });

@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { db } from './lib/db';
 import { useRoute } from './lib/route';
+import { beobachte } from './lib/tabelle';
 import { hideToast, useToast } from './lib/toast';
 import { EditMeal } from './screens/EditMeal';
 import { History } from './screens/History';
@@ -11,6 +12,7 @@ import { NewMeal } from './screens/NewMeal';
 import { Onboarding } from './screens/Onboarding';
 import { ProfileScreen } from './screens/Profile';
 import { Today } from './screens/Today';
+import { Trinken } from './screens/Trinken';
 import { WeightScreen } from './screens/Weight';
 
 const TABS = [
@@ -42,14 +44,16 @@ export function App() {
   const settings = useLiveQuery(async () => (await db.settings.get('ich')) ?? null, []);
   useEffect(() => {
     scrollTo(0, 0);
-    if (seite === 'neu' || seite === 'mahlzeit') hideToast(); // darf dort keine Taste verdecken
+    if (['neu', 'mahlzeit', 'trinken'].includes(seite)) hideToast(); // darf dort keine Taste verdecken
   }, [seite, arg]);
+  useEffect(() => beobachte(), []);
   if (settings === undefined) return null;
   if (!settings?.profil) return <main className="mx-auto max-w-md px-4 pb-10"><Onboarding /></main>;
 
-  const tief = seite === 'neu' || seite === 'mahlzeit';
+  const tief = ['neu', 'mahlzeit', 'trinken'].includes(seite);
   const screen =
     seite === 'neu' ? <NewMeal key={arg} tag={arg} />
+    : seite === 'trinken' ? <Trinken key={arg} tag={arg} />
     : seite === 'mahlzeit' && arg ? <EditMeal key={arg} id={arg} />
     : seite === 'verlauf' ? <History />
     : seite === 'gewicht' ? <WeightScreen />

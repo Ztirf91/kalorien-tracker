@@ -1,6 +1,7 @@
 import type { Meal } from './db';
 import { dayKey, parseDay } from './dates';
 import { n0 } from './format';
+import { getraenkeKcal } from './getraenke';
 import { add, itemTotals, sumItems, targetFor, ZERO, type Target, type Totals } from './nutrition';
 
 export function summarize(meals: Meal[], targets: Target[], days: string[], today = dayKey()) {
@@ -44,6 +45,8 @@ export function summarize(meals: Meal[], targets: Target[], days: string[], toda
     }
     const [slot, kcal] = [...slots].sort((a, b) => b[1] - a[1])[0] ?? [];
     if (slot && total.kcal > 0) auffaellig.push(`Die meisten Kalorien kommen aus ${{ Frühstück: 'dem Frühstück', Mittagessen: 'dem Mittagessen', Abendessen: 'dem Abendessen', Snack: 'Snacks' }[slot]} (${Math.round((kcal! / total.kcal) * 100)} %).`);
+    const getrunken = getraenkeKcal(meals.filter((m) => !m.offen && zaehlt.has(m.datum)).flatMap((m) => m.items));
+    if (getrunken / n >= 1) auffaellig.push(`Aus Getränken kommen im Schnitt ${n0(getrunken / n)} kcal am Tag, das sind ${Math.round((getrunken / total.kcal) * 100)} % deiner Kalorien.`);
     if (rel.filter((r) => r < 0.7).length >= 3) auffaellig.push('An mehreren Tagen stehen sehr wenige Kalorien. Entweder fehlen Mahlzeiten, oder du isst zu wenig. Auf Dauer hält das kaum jemand durch.');
   }
   return { tage, schnitt, eingetragen: n, moeglich, ohneHeute: fertig.length > 0 && tage.at(-1)?.datum === today && tage.at(-1)!.kcal > 0, quellen, auffaellig };

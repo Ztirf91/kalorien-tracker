@@ -35,14 +35,14 @@ function Row({ item, startOpen, onChange, onDelete }: { item: Item; startOpen: b
       </button>
       <div className="mt-1 flex items-center gap-2">
         <button className="icon bg-hell text-kobalt" aria-label={`${name}: weniger`} onClick={() => nudge(-step)}><Minus size={20} /></button>
-        <GramInput name={name} value={item.gramm} onValue={(g) => onChange(setGrams(item, g))} />
+        <GramInput name={name} ml={item.getraenk} value={item.gramm} onValue={(g) => onChange(setGrams(item, g))} />
         <button className="icon bg-hell text-kobalt" aria-label={`${name}: mehr`} onClick={() => nudge(step)}><Plus size={20} /></button>
         <button className="icon ml-auto text-leise" aria-label={`${name} entfernen`} onClick={onDelete}><Trash2 size={20} /></button>
       </div>
       {open && (
         <div className="mt-3 grid gap-3">
           <Field label="Name" value={item.name} maxLength={80} onChange={(e) => onChange({ ...item, name: e.target.value })} />
-          <p className="-mb-1 text-leise">Nährwerte pro 100 g</p>
+          <p className="-mb-1 text-leise">Nährwerte pro 100 {item.getraenk ? 'ml' : 'g'}</p>
           <div className="grid grid-cols-2 gap-3">
             <NumField label="Kalorien" value={item.kcal_100} onValue={(v = 0) => onChange({ ...item, kcal_100: v })} />
             <NumField label="Eiweiß" unit="g" value={item.eiweiss_100} onValue={(v = 0) => onChange({ ...item, eiweiss_100: v })} />
@@ -55,14 +55,14 @@ function Row({ item, startOpen, onChange, onDelete }: { item: Item; startOpen: b
   );
 }
 
-function GramInput({ name, value, onValue }: { name: string; value: number; onValue: (n: number) => void }) {
+function GramInput({ name, ml, value, onValue }: { name: string; ml?: boolean; value: number; onValue: (n: number) => void }) {
   const [text, setText] = useState<string | null>(null);
   return (
     <span className="relative">
-      <input className="feld min-h-11 w-24 py-1 pr-7 text-right tabular-nums" inputMode="numeric" aria-label={`${name}: Menge in Gramm`} value={text ?? String(Math.round(value))}
+      <input className="feld min-h-11 w-24 py-1 pr-8 text-right tabular-nums" inputMode="numeric" aria-label={`${name}: Menge in ${ml ? 'Milliliter' : 'Gramm'}`} value={text ?? String(Math.round(value))}
         onFocus={(e) => e.target.select()} onBlur={() => setText(null)}
         onChange={(e) => { const s = e.target.value.replace(/\D/g, '').slice(0, 4); setText(s); if (+s > 0) onValue(+s); }} />
-      <span aria-hidden className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-leise">g</span>
+      <span aria-hidden className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-leise">{ml ? 'ml' : 'g'}</span>
     </span>
   );
 }

@@ -7,8 +7,29 @@ import { dayKey } from '../lib/dates';
 import { db, saveProfile } from '../lib/db';
 import { n0 } from '../lib/format';
 import { kcalFloor, targetFor, type Profile } from '../lib/nutrition';
+import { schalteTabelle, uebertrage, useTabelle } from '../lib/tabelle';
 import { toast } from '../lib/toast';
 import { PlanView, ProfileForm } from './Onboarding';
+
+function Tabelle({ an, code, am }: { an: boolean; code: boolean; am?: number }) {
+  const { laeuft, fehler } = useTabelle();
+  return (
+    <section className="karte grid gap-3">
+      <H2>Google-Tabelle</H2>
+      <label className={`flex min-h-14 items-center justify-between gap-4 ${code || an ? 'cursor-pointer' : ''}`}>
+        <span><span className="block font-semibold">Automatisch übertragen</span><span className="text-sm text-leise">{code || an ? 'In deine private Tabelle, damit dein Tageskompass sie auswerten kann.' : 'Speichere zuerst oben deinen Zugangscode.'}</span></span>
+        <input type="checkbox" role="switch" aria-label="Automatisch in die Google-Tabelle übertragen" className="schalter" disabled={!code && !an} checked={an} onChange={(e) => void schalteTabelle(e.target.checked)} />
+      </label>
+      {an && (
+        <>
+          <p role="status" className={fehler ? 'text-eiweiss' : 'text-leise'}>{laeuft ? 'Wird übertragen' : fehler || (am ? `Zuletzt übertragen: ${new Date(am).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })}` : 'Noch nichts übertragen')}</p>
+          {fehler && !laeuft && <button className="knopf neben" onClick={() => void uebertrage()}>Noch einmal versuchen</button>}
+        </>
+      )}
+      <p className="text-sm text-leise">Übertragen werden Mahlzeiten mit Nährwerten, Getränke, Gewicht und deine Zielangaben über den Server an Google. Fotos und Zutaten nicht. Das geht nur, solange die App offen ist.</p>
+    </section>
+  );
+}
 
 export function ProfileScreen() {
   const settings = useLiveQuery(() => db.settings.get('ich'), []);
@@ -67,12 +88,14 @@ export function ProfileScreen() {
         {settings.code && mode !== 'code'
           ? <><p className="text-leise">Zugangscode ist gespeichert.</p><button className="knopf neben" onClick={() => setMode('code')}>Code ändern</button></>
           : <CodeForm onSaved={() => { toast({ text: 'Zugangscode gespeichert' }); close(); }} />}
-        <p className="text-sm text-leise">Fotos und Beschreibungen gehen zur Auswertung an OpenAI, ohne Aufnahmeort und ohne dein Profil. Alles andere bleibt auf diesem Gerät. Fotos allein treffen Mengen nur grob. Bei kalorienreichen Dingen wie Öl, Nüssen oder Käse lohnt sich die Küchenwaage.</p>
+        <p className="text-sm text-leise">Fotos und Beschreibungen gehen zur Auswertung an OpenAI, ohne Aufnahmeort und ohne dein Profil. Fotos allein treffen Mengen nur grob. Bei kalorienreichen Dingen wie Öl, Nüssen oder Käse lohnt sich die Küchenwaage.</p>
       </section>
+
+      <Tabelle an={!!settings.tabelle} code={!!settings.code} am={settings.uebertragenAm} />
 
       <section className="karte grid gap-2">
         <H2>Sicherung</H2>
-        <p className="text-leise">Deine Daten liegen nur auf diesem Handy. Sichere sie ab und zu, zum Beispiel vor einem Gerätewechsel.{sicher === false && ' Dein Browser hat den Speicher noch nicht dauerhaft zugesagt, das macht die Sicherung wichtiger.'}</p>
+        <p className="text-leise">{settings.tabelle ? 'Die Google-Tabelle ersetzt keine Sicherung: Fotos und Zutaten liegen nur auf diesem Handy.' : 'Deine Daten liegen nur auf diesem Handy.'} Sichere sie ab und zu, zum Beispiel vor einem Gerätewechsel.{sicher === false && ' Dein Browser hat den Speicher noch nicht dauerhaft zugesagt, das macht die Sicherung wichtiger.'}</p>
         <button className="knopf neben" onClick={async () => deliver(`kalorien-tracker-${dayKey()}.json`, await exportBackup(), 'application/json')}>Alles sichern</button>
         <button className="knopf neben" onClick={async () => deliver(`kalorien-tracker-${dayKey()}.csv`, await exportCsv(), 'text/csv;charset=utf-8')}>Tabelle für Excel</button>
         <label className="knopf neben cursor-pointer">Sicherung einspielen<input type="file" accept="application/json,.json" className="sr-only" onChange={async (e) => {
@@ -88,8 +111,8 @@ export function ProfileScreen() {
 
       {del ? (
         <section className="karte grid gap-3">
-          <p>Wirklich alles löschen? Mahlzeiten, Fotos, Gewicht und Ziel sind dann weg.</p>
-          <button className="knopf bg-eiweiss text-white" onClick={async () => { await Promise.all([db.meals.clear(), db.photos.clear(), db.weights.clear(), db.targets.clear(), db.volleTage.clear(), db.settings.clear()]); location.hash = '#/heute'; }}>Alles löschen</button>
+          <p>Wirklich alles löschen? Mahlzeiten, Fotos, Gewicht und Ziel sind dann weg.{settings.tabelle && ' In der Google-Tabelle bleibt stehen, was schon übertragen ist.'}</p>
+          <button className="knopf bg-eiweiss text-white" onClick={async () => { await Promise.all([db.meals.clear(), db.photos.clear(), db.weights.clear(), db.targets.clear(), db.volleTage.clear(), db.uebertragen.clear(), db.settings.clear()]); location.hash = '#/heute'; }}>Alles löschen</button>
           <button className="knopf neben" onClick={() => setDel(false)}>Behalten</button>
         </section>
       ) : <button className="knopf text-eiweiss" onClick={() => setDel(true)}>Alle Daten löschen</button>}

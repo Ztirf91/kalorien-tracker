@@ -23,11 +23,11 @@ export async function shrink(file: Blob, max = 1280): Promise<Blob> {
   return new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new AnalyzeError('bild', 'Das Bild ließ sich nicht verkleinern.'))), 'image/jpeg', 0.82));
 }
 
-async function call(body: unknown, code: string, signal?: AbortSignal) {
+export async function ruf(pfad: '/api/analyze' | '/api/tabelle', body: unknown, code: string, signal?: AbortSignal) {
   if (!navigator.onLine) throw new AnalyzeError('offline', 'Du bist gerade offline.');
   let res: Response;
   try {
-    res = await fetch('/api/analyze', {
+    res = await fetch(pfad, {
       method: 'POST', headers: { 'content-type': 'application/json', 'x-zugangscode': encodeURIComponent(code) },
       body: JSON.stringify(body), signal: AbortSignal.any([AbortSignal.timeout(65_000), ...(signal ? [signal] : [])]),
     });
@@ -43,6 +43,6 @@ async function call(body: unknown, code: string, signal?: AbortSignal) {
 export async function analyze(input: { bild?: Blob; text?: string }, signal?: AbortSignal): Promise<Analysis> {
   const code = (await db.settings.get('ich'))?.code;
   if (!code) throw new AnalyzeError('zugangscode', 'Für die Auswertung fehlt noch dein Zugangscode.');
-  return call({ bild: input.bild && (await blobToDataUrl(input.bild)), text: input.text?.trim() || undefined }, code, signal);
+  return ruf('/api/analyze', { bild: input.bild && (await blobToDataUrl(input.bild)), text: input.text?.trim() || undefined }, code, signal);
 }
-export const checkCode = (code: string) => call({ pruefen: true }, code);
+export const checkCode = (code: string) => ruf('/api/analyze', { pruefen: true }, code);

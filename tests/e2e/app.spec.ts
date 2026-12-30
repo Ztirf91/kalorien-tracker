@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import sharp from 'sharp';
+import { handleTabelle } from '../../server/tabelle';
+import { google } from '../google-attrappe';
 
 const shot = (p: Page, n: string) => (process.env.SHOTS ? p.screenshot({ path: `shots/${n}.png`, fullPage: true }) : undefined);
 /** Gezeichneter Teller in Kameragröße, hochkant gedreht gespeichert und mit GPS-Daten */
@@ -223,6 +225,76 @@ test('Übergabe an den Tageskompass', async ({ page, context }) => {
   await shot(page, '17-manuell');
 });
 
+test('Getränke: auswählen, Menge und Anzahl, getrennt ausgewiesen', async ({ page }) => {
+  await onboard(page);
+  await setCode(page);
+  await page.getByRole('link', { name: 'Anders eintragen' }).click();
+  await page.getByLabel('Oder beschreib es').fill('Chili ohne Schmand');
+  await page.getByRole('button', { name: 'Auswerten' }).click();
+  await page.getByRole('button', { name: 'Eintragen', exact: true }).click();
+  await expect(page.getByText(/aus Getränken/)).toHaveCount(0);
+  await page.getByRole('link', { name: 'Getränk eintragen' }).click();
+  await shot(page, '18-getraenke');
+  await page.getByRole('button', { name: /^Bier 0,5 l/ }).click();
+  await page.getByRole('button', { name: '0,33 l' }).click();
+  await page.getByRole('button', { name: 'Mehr' }).click();
+  await expect(page.getByRole('main')).toContainText('277');
+  await shot(page, '19-bier');
+  await page.getByRole('button', { name: 'Eintragen', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Getränke' })).toBeVisible();
+  await expect(page.getByText(/^956 von/)).toBeVisible();
+  await expect(page.getByText('davon 277 kcal aus Getränken')).toBeVisible();
+  await page.waitForTimeout(3600);
+  await shot(page, '20-heute-getraenke');
+  await page.getByRole('link', { name: /2 × Bier, 0,33 l/ }).click();
+  await expect(page.getByLabel('Bier: Menge in Milliliter')).toHaveValue('660');
+  await page.goto('/#/verlauf');
+  await expect(page.getByText(/Aus Getränken kommen im Schnitt 277 kcal am Tag, das sind 29 %/)).toBeVisible();
+});
+
+test('Google-Tabelle: Angaben laden, automatisch übertragen, Fehler zeigen', async ({ page }) => {
+  const g = google();
+  g.blaetter.Ziele!.push(['Zielgewicht', 80, ''], ['Aktivität', 1.7, ''], ['Tempo', 0.5, '']);
+  g.blaetter.Gewicht!.push(['2026-12-01', 90]);
+  let kaputt = false;
+  await page.route('**/api/tabelle', async (r) => {
+    if (kaputt) return r.fulfill({ status: 502, json: { fehler: { code: 'tabelle', message: 'Google hat gerade Pause.' } } });
+    const a = await handleTabelle(new Request('http://x/api/tabelle', { method: 'POST', body: r.request().postData()!, headers: { 'x-zugangscode': r.request().headers()['x-zugangscode']! } }), g.env, g.holen);
+    await r.fulfill({ status: a.status, contentType: 'application/json', body: await a.text() });
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Aus meiner Google-Tabelle laden' }).click();
+  await page.getByLabel('Zugangscode').fill('testcode-1');
+  await page.getByRole('button', { name: 'Speichern und laden' }).click();
+  await expect(page.getByText(/Schon bekannt: Aktiv, Zügig abnehmen, Ziel 80 kg/)).toBeVisible();
+  await expect(page.getByText('Wie viel bewegst du dich?')).toHaveCount(0);
+  await expect(page.getByLabel('Gewicht heute')).toHaveValue('90');
+  await shot(page, '21-bekannt');
+  await page.getByText('Männlich').click();
+  await page.getByLabel('Alter').fill('30');
+  await page.getByLabel('Größe').fill('180');
+  await page.getByRole('button', { name: 'Ziel berechnen' }).click();
+  await page.getByRole('button', { name: 'Loslegen' }).click();
+  await page.goto('/#/profil');
+  const schalter = page.getByRole('switch', { name: 'Automatisch in die Google-Tabelle übertragen' });
+  await expect(schalter).not.toBeChecked();
+  await page.getByText('Automatisch übertragen').click();
+  await expect(page.getByText(/Zuletzt übertragen/)).toBeVisible();
+  await shot(page, '22-tabelle');
+  await page.goto('/#/trinken');
+  await page.getByRole('button', { name: /^Wein 0,2 l/ }).click();
+  await page.getByRole('button', { name: 'Eintragen', exact: true }).click();
+  await expect.poll(() => g.zeilen('Mahlzeiten').map((z) => [z[2], z[8]]), { timeout: 8000 }).toEqual([['Wein, 0,2 l', 160]]);
+  kaputt = true;
+  await page.getByRole('link', { name: /Wein/ }).click();
+  await page.getByRole('button', { name: 'Mahlzeit löschen' }).click();
+  await page.goto('/#/profil');
+  await expect(page.getByText('Google hat gerade Pause.')).toBeVisible({ timeout: 8000 });
+  kaputt = false;
+  await page.getByRole('button', { name: 'Noch einmal versuchen' }).click();
+  await expect.poll(() => g.zeilen('Mahlzeiten')).toEqual([]);
+});
+
 /** 60 Tage Beispieldaten über den echten Import */
 const beispiel = () => {
   const key = (n: number) => { const d = new Date(); d.setDate(d.getDate() - n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -299,7 +371,7 @@ for (const width of [320, 390, 768])
     await page.goto('/#/profil');
     await page.getByLabel('Sicherung einspielen').setInputFiles({ name: 's.json', mimeType: 'application/json', buffer: Buffer.from(beispiel()) });
     await expect(page.getByText(/Mahlzeiten eingespielt/)).toBeVisible();
-    for (const r of ['heute', 'neu', 'verlauf', 'gewicht', 'profil', 'mahlzeit/b0']) {
+    for (const r of ['heute', 'neu', 'trinken', 'verlauf', 'gewicht', 'profil', 'mahlzeit/b0']) {
       await page.goto(`/#/${r}`);
       await page.waitForTimeout(150);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), r).toBeLessThanOrEqual(0);

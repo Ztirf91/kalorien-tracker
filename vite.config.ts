@@ -5,15 +5,19 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { handleAnalyze } from './server/analyze.ts';
+import { handleTabelle } from './server/tabelle.ts';
+
+const ROUTEN: Record<string, (r: Request, e: NodeJS.ProcessEnv) => Promise<Response>> = { '/api/analyze': handleAnalyze, '/api/tabelle': handleTabelle };
 
 /** Führt lokal denselben Servercode aus, der auf Vercel als Function läuft. */
 function localApi(env: Record<string, string>): Plugin {
   const run = async (req: IncomingMessage, res: ServerResponse, next: () => void) => {
-    if (req.url !== '/api/analyze' || req.method !== 'POST') return next();
+    const route = ROUTEN[req.url ?? ''];
+    if (!route || req.method !== 'POST') return next();
     const chunks: Buffer[] = [];
     for await (const c of req) chunks.push(c as Buffer);
-    const out = await handleAnalyze(
-      new Request('http://localhost/api/analyze', { method: 'POST', body: Buffer.concat(chunks), headers: req.headers as Record<string, string> }),
+    const out = await route(
+      new Request(`http://localhost${req.url}`, { method: 'POST', body: Buffer.concat(chunks), headers: req.headers as Record<string, string> }),
       { ...process.env, ...env },
     );
     res.statusCode = out.status;
