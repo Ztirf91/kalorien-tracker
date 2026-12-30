@@ -74,7 +74,7 @@ export function Onboarding() {
     );
   return (
     <div className="grid gap-5">
-      <Title unter={<><p className="mt-3 max-w-72 text-leise">Ein paar Angaben für dein Tagesziel. Sie bleiben auf diesem Gerät.</p><div className="relative -mr-4 -mb-6 h-44 overflow-hidden"><Teller malt makros={{ kcal: 0, eiweiss: 30, kohlenhydrate: 45, fett: 15 }} className="absolute top-2 left-[26%] w-[26rem] max-w-none" /></div></>}>Essen fotografieren, Makros sehen</Title>
+      <Title unter={<><p className="mt-3 max-w-72 text-leise">Ein paar Angaben für dein Tagesziel. Sie bleiben auf diesem Gerät.</p><div className="relative -mb-6 mr-[calc(50%-50vw)] h-44 overflow-hidden"><Teller malt makros={{ kcal: 0, eiweiss: 30, kohlenhydrate: 45, fett: 15 }} className="absolute top-2 left-24 w-[26rem] max-w-none" /></div></>}>Essen fotografieren, Makros sehen</Title>
       <ProfileForm start={{}} onDone={(x) => { setP(x); scrollTo(0, 0); }} submit="Ziel berechnen" />
     </div>
   );
