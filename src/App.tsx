@@ -28,9 +28,9 @@ function Toasts({ tief }: { tief: boolean }) {
   return (
     <div aria-live="polite" className={`pointer-events-none fixed inset-x-0 z-30 mx-auto max-w-md px-4 ${tief ? 'bottom-24' : 'bottom-[calc(84px+env(safe-area-inset-bottom))]'}`}>
       {show && (
-        <div className="pointer-events-auto flex min-h-12 items-center justify-between gap-3 rounded-2xl bg-tinte py-1 pr-2 pl-4 text-white">
+        <div className="pointer-events-auto flex min-h-12 items-center justify-between gap-3 rounded-full bg-tinte py-1 pr-2 pl-4 text-white">
           <span>{show.text}</span>
-          {show.aktion && <button className="min-h-11 rounded-xl px-3 font-semibold underline underline-offset-4" onClick={() => { const { run } = show.aktion!; hideToast(); void run(); }}>{show.aktion.label}</button>}
+          {show.aktion && <button className="min-h-11 rounded-full px-3 font-semibold underline underline-offset-4" onClick={() => { const { run } = show.aktion!; hideToast(); void run(); }}>{show.aktion.label}</button>}
         </div>
       )}
     </div>
@@ -45,7 +45,7 @@ export function App() {
     if (seite === 'neu' || seite === 'mahlzeit') hideToast(); // darf dort keine Taste verdecken
   }, [seite, arg]);
   if (settings === undefined) return null;
-  if (!settings?.profil) return <main className="mx-auto max-w-md px-4 pt-[max(24px,env(safe-area-inset-top))] pb-10"><Onboarding /></main>;
+  if (!settings?.profil) return <main className="mx-auto max-w-md px-4 pb-10"><Onboarding /></main>;
 
   const tief = seite === 'neu' || seite === 'mahlzeit';
   const screen =
@@ -57,7 +57,7 @@ export function App() {
     : <Today tag={arg} />;
   return (
     <>
-      <main className={`mx-auto max-w-md px-4 pt-[max(16px,env(safe-area-inset-top))] ${tief ? 'pb-36' : 'pb-28'}`}>{screen}</main>
+      <main className={`mx-auto max-w-md px-4 ${tief ? 'pb-36' : 'pb-28'}`}>{screen}</main>
       <Toasts tief={tief} />
       {!tief && (
         <nav aria-label="Hauptnavigation" className="fixed inset-x-0 bottom-0 z-20 border-t border-linie bg-karte pb-[env(safe-area-inset-bottom)]">
@@ -66,7 +66,7 @@ export function App() {
               const on = id === seite || (id === 'heute' && !TABS.some((t) => t.id === seite));
               return (
                 <li key={id}>
-                  <a href={`#/${id}`} aria-current={on ? 'page' : undefined} className={`flex h-[68px] flex-col items-center justify-center gap-1 text-[13px] ${on ? 'font-semibold text-tief' : 'text-leise'}`}>
+                  <a href={`#/${id}`} aria-current={on ? 'page' : undefined} className={`flex h-[68px] flex-col items-center justify-center gap-1 text-[13px] ${on ? 'font-bold text-kobalt' : 'text-leise'}`}>
                     <I size={23} strokeWidth={on ? 2.4 : 1.8} aria-hidden />{label}
                   </a>
                 </li>

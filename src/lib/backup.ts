@@ -8,6 +8,7 @@ z.config({ jitless: true });
 const num = z.number().finite().nonnegative();
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const Backup = z.object({
+  // Früherer Name der App. Bleibt so, damit alte Sicherungen lesbar sind.
   app: z.literal('tellerblick'),
   version: z.literal(1),
   meals: z.array(z.object({
@@ -55,7 +56,7 @@ export async function exportBackup() {
 /** Erst vollständig prüfen, dann in einer Transaktion ersetzen: eine kaputte Datei ändert nichts. */
 export async function importBackup(text: string) {
   let raw: unknown;
-  try { raw = JSON.parse(text); } catch { throw new Error('Das ist keine Tellerblick-Sicherung.'); }
+  try { raw = JSON.parse(text); } catch { throw new Error('Das ist keine Sicherung aus dem Kalorien-Tracker.'); }
   const r = Backup.safeParse(raw);
   if (!r.success) throw new Error('Die Sicherung ist beschädigt oder stammt aus einer anderen App.');
   const b = r.data;

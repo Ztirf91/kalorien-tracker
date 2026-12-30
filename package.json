@@ -1,5 +1,5 @@
 {
-  "name": "tellerblick",
+  "name": "kalorien-tracker",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -15,8 +15,8 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@fontsource-variable/bricolage-grotesque": "^6.0.2",
     "@fontsource-variable/figtree": "^6.0.0",
+    "@fontsource-variable/gabarito": "^6.0.0",
     "dexie": "^4.4.7",
     "dexie-react-hooks": "^4.4.0",
     "lucide-react": "^1.97.0",

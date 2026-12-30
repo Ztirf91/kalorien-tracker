@@ -1,6 +1,6 @@
-# Tellerblick
+# Kalorien-Tracker
 
-Kalorien-Tracker als PWA: Essen fotografieren, KI schätzt Mengen und Nährwerte, Person korrigiert, Tagebuch und Verlauf liegen nur auf dem Gerät. Veröffentlichen, Handy-Installation und Rechenannahmen stehen in `README.md`.
+PWA: Essen fotografieren, KI schätzt Mengen und Nährwerte, Person korrigiert, Tagebuch und Verlauf liegen nur auf dem Gerät. Veröffentlichen, Handy-Installation und Rechenannahmen stehen in `README.md`.
 
 ## Befehle
 
@@ -34,6 +34,7 @@ Ohne Playwright-Chromium geht installiertes Chrome: `PW_CHROMIUM` auf den Pfad d
 - **KI-Werte** gehen immer durch `sanitize()`, bevor sie den Server verlassen.
 - **Tage** sind lokale `JJJJ-MM-TT`-Schlüssel. Immer `src/lib/dates.ts` nutzen, nie `toISOString()`: das verschiebt Einträge kurz nach Mitternacht auf den Vortag.
 - **Zahlen** mit `n0`/`n1` ausgeben und mit `parseNum`/`NumField` einlesen, wegen Dezimalkomma.
+- **Früherer Name „tellerblick“** bleibt als Datenbankname, in Sicherungen und als Vercel-Projekt. Umbenennen macht vorhandene Einträge unerreichbar.
 - **Datenbank:** Auf den Geräten liegen echte Daten ohne Serverkopie. `db.version(1)` nicht ändern, sondern eine neue Version ergänzen. Neue Felder auch in das Schema in `backup.ts` aufnehmen, sonst gehen sie beim Einspielen verloren. Alte Sicherungen müssen lesbar bleiben.
 - **Content-Security-Policy** (`vercel.json`) gilt nur auf Vercel, Verstöße fallen lokal nicht auf. Kein `eval`, keine fremden Skripte, Schriften oder Adressen; Zod im Browser bleibt `jitless`.
 - **Navigation** läuft über Hash-Routen in `src/lib/route.ts`, kein Router-Paket.
@@ -41,6 +42,7 @@ Ohne Playwright-Chromium geht installiertes Chrome: `PW_CHROMIUM` auf den Pfad d
 ## Oberfläche
 
 - Texte auf Deutsch, per Du, kurz. Fehlermeldungen sagen, was zu tun ist.
+- Leitmotiv ist gestempelte Keramik auf Kobaltblau. Der Teller (`Teller.tsx`) zeigt Daten: Blätter stehen für den Anteil am Ziel, Farben für die Makros. Keine reine Deko, keine Verläufe, keine Kästen um Abschnitte.
 - Farben und Klassen aus `src/index.css` verwenden (`knopf haupt`, `feld`, `karte`), keine neuen Farbwerte in Komponenten.
 - Zuerst fürs Handy: ab 320 px ohne seitliches Scrollen, Tippflächen mindestens 44 px. Die Ablauf-Tests prüfen beides.
 - Muss offline starten und Einträge von Hand annehmen.

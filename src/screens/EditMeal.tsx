@@ -23,8 +23,8 @@ export function EditMeal({ id }: { id: string }) {
   const wait = meal.offen && !draft?.items.length;
   return (
     <div className="grid gap-4">
-      <header className="flex items-center justify-between gap-2"><Title>{wait ? 'Noch auswerten' : 'Mahlzeit ändern'}</Title><button className="icon -mr-2" aria-label="Schließen" onClick={back}><X /></button></header>
-      {url && <img src={url} alt="Deine Mahlzeit" className={`w-full rounded-[18px] object-cover ${wait ? 'max-h-[50dvh]' : 'h-44'}`} />}
+      <Title aktion={<button className="icon -mr-2" aria-label="Schließen" onClick={back}><X /></button>}>{wait ? 'Noch auswerten' : 'Mahlzeit ändern'}</Title>
+      {url && <img src={url} alt="Deine Mahlzeit" className={`foto ${wait ? 'max-h-[50dvh]' : 'h-60'}`} />}
       {ai.error && <AnalyzeProblem error={ai.error} onRetry={() => void ai.run({ bild: photo?.blob, text: meal.hinweis })} />}
       {wait ? (
         <button className="knopf haupt" disabled={ai.busy || !photo} onClick={() => void ai.run({ bild: photo?.blob, text: meal.hinweis })}>{ai.busy ? 'Wird ausgewertet' : 'Jetzt auswerten'}</button>

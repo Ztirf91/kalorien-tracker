@@ -1,4 +1,4 @@
-# Tellerblick
+# Kalorien-Tracker
 
 Kalorien-Tracker fürs Handy: Essen fotografieren, die KI schätzt Mengen und Nährwerte, du korrigierst, fertig. Installierbar als PWA, ohne Konto, alle Einträge bleiben auf dem Gerät.
 
@@ -7,6 +7,8 @@ Kalorien-Tracker fürs Handy: Essen fotografieren, die KI schätzt Mengen und N�
 | ![Tagesstand mit Kalorienring und Makros](docs/tagebuch.png) | ![Geschätzte Mahlzeit mit Rückfrage und Kalorienspanne](docs/auswertung.png) | ![Kalorien der letzten 30 Tage](docs/verlauf.png) | ![Gewichtstrend mit Zielgewicht](docs/gewicht.png) |
 
 Die Screenshots zeigen Beispieldaten und einen gezeichneten Teller.
+
+**Gestaltung:** Das Vorbild ist handgestempelte Keramik. Der Tag ist ein Teller, jedes der 24 Blätter am Rand steht für einen gleichen Teil des Tagesziels und trägt die Farbe von Eiweiß, Kohlenhydraten oder Fett. Mahlzeiten ohne Foto bekommen ein Muster aus ihren eigenen Makros.
 
 ## Funktionen
 

@@ -28,15 +28,15 @@ function Row({ item, startOpen, onChange, onDelete }: { item: Item; startOpen: b
       <button className="flex min-h-11 w-full items-center gap-2 text-left" aria-expanded={open} onClick={() => setOpen(!open)}>
         <span className="min-w-0 flex-1">
           <span className="font-medium">{name}</span>
-          {item.unsicher && <span className="ml-2 inline-block rounded-md bg-warnflaeche px-1.5 text-sm text-warntinte">unsicher</span>}
+          {item.unsicher && <span className="ml-2 inline-block rounded-full bg-warnflaeche px-2 text-sm text-warntinte">unsicher</span>}
         </span>
         <span className="tabular-nums"><b className="font-semibold">{n0(t.kcal)}</b> kcal</span>
         <ChevronDown size={18} aria-hidden className={`text-leise transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
       <div className="mt-1 flex items-center gap-2">
-        <button className="icon bg-hell text-tief" aria-label={`${name}: weniger`} onClick={() => nudge(-step)}><Minus size={20} /></button>
+        <button className="icon bg-hell text-kobalt" aria-label={`${name}: weniger`} onClick={() => nudge(-step)}><Minus size={20} /></button>
         <GramInput name={name} value={item.gramm} onValue={(g) => onChange(setGrams(item, g))} />
-        <button className="icon bg-hell text-tief" aria-label={`${name}: mehr`} onClick={() => nudge(step)}><Plus size={20} /></button>
+        <button className="icon bg-hell text-kobalt" aria-label={`${name}: mehr`} onClick={() => nudge(step)}><Plus size={20} /></button>
         <button className="icon ml-auto text-leise" aria-label={`${name} entfernen`} onClick={onDelete}><Trash2 size={20} /></button>
       </div>
       {open && (
@@ -67,20 +67,21 @@ function GramInput({ name, value, onValue }: { name: string; value: number; onVa
   );
 }
 
-export function MealEditor({ draft, onChange }: { draft: Draft; onChange: (d: Draft) => void }) {
+export function MealEditor({ draft, onChange, frage }: { draft: Draft; onChange: (d: Draft) => void; frage?: React.ReactNode }) {
   const [fresh, setFresh] = useState<string>();
   const sum = sumItems(draft.items);
   const range = kcalRange(draft.items);
   const items = (f: (i: Item[]) => Item[]) => onChange({ ...draft, items: f(draft.items) });
   return (
-    <div className="grid gap-4">
-      <section aria-label="Summe" className="karte grid gap-3">
+    <div className="grid gap-6">
+      <section aria-label="Summe" className="grid gap-4">
         <div>
-          <p aria-live="polite"><span className="font-zahl text-[44px] leading-none font-semibold tracking-tight">{n0(sum.kcal)}</span> <span className="text-leise">kcal</span></p>
-          {range && <p className="mt-1 text-leise">Wahrscheinlich zwischen {n0(range[0])} und {n0(range[1])}. Korrigierte Mengen machen die Spanne enger.</p>}
+          <p aria-live="polite"><span className="font-zahl text-[64px] leading-none font-extrabold tracking-tight">{n0(sum.kcal)}</span> <span className="text-leise">kcal</span></p>
+          {range && <p className="mt-1 text-leise">Wahrscheinlich zwischen {n0(range[0])} und {n0(range[1])}.</p>}
         </div>
         <MacroBars ist={sum} />
       </section>
+      {frage}
       <Field label="Mahlzeit" value={draft.titel} maxLength={60} onChange={(e) => onChange({ ...draft, titel: e.target.value })} />
       <fieldset>
         <legend className="sr-only">Tageszeit</legend>
@@ -89,7 +90,7 @@ export function MealEditor({ draft, onChange }: { draft: Draft; onChange: (d: Dr
         </div>
       </fieldset>
       <section className="karte">
-        <h2 className="font-semibold">Was auf dem Teller ist</h2>
+        <h2 className="font-zahl text-xl font-bold">Was auf dem Teller ist</h2>
         <ul>
           {draft.items.map((i) => (
             <Row key={i.id} item={i} startOpen={i.id === fresh || !i.name} onChange={(n) => items((l) => l.map((x) => (x.id === i.id ? n : x)))} onDelete={() => items((l) => l.filter((x) => x.id !== i.id))} />

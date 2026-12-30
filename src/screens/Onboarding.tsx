@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Choice, MacroBars, Notice, NumField, Title } from '../components/ui';
+import { Teller } from '../components/Teller';
 import { saveProfile } from '../lib/db';
 import { n0 } from '../lib/format';
 import { plan, profileErrors, type Profile } from '../lib/nutrition';
@@ -50,7 +51,7 @@ export function PlanView({ p }: { p: Profile }) {
   return (
     <div className="grid gap-4">
       <div className="karte grid gap-4">
-        <p><span className="font-zahl text-5xl font-semibold tracking-tight">{n0(z.kcal)}</span> <span className="text-leise">kcal am Tag</span></p>
+        <p><span className="font-zahl text-6xl font-extrabold tracking-tight">{n0(z.kcal)}</span> <span className="text-leise">kcal am Tag</span></p>
         <MacroBars ist={z} />
         <p className="text-leise">Dein geschätzter Verbrauch liegt bei {n0(z.bedarf)} kcal.{z.tempo > 0.05 && ` Das Ziel spart ${n0(z.bedarf - z.kcal)} kcal am Tag, das sind rund ${n0(Math.round(z.tempo * 20) * 50)} g pro Woche.`}{z.wochen && ` ${p.zielgewicht.toLocaleString('de-DE')} kg wären in etwa ${z.wochen} Wochen erreicht.`}</p>
       </div>
@@ -73,8 +74,7 @@ export function Onboarding() {
     );
   return (
     <div className="grid gap-5">
-      <Title>Essen fotografieren, Makros sehen</Title>
-      <p className="text-leise">Ein paar Angaben für dein Tagesziel. Sie bleiben auf diesem Gerät.</p>
+      <Title unter={<><p className="mt-3 max-w-72 text-leise">Ein paar Angaben für dein Tagesziel. Sie bleiben auf diesem Gerät.</p><div className="relative -mr-4 -mb-6 h-44 overflow-hidden"><Teller malt makros={{ kcal: 0, eiweiss: 30, kohlenhydrate: 45, fett: 15 }} className="absolute top-2 left-[26%] w-[26rem] max-w-none" /></div></>}>Essen fotografieren, Makros sehen</Title>
       <ProfileForm start={{}} onDone={(x) => { setP(x); scrollTo(0, 0); }} submit="Ziel berechnen" />
     </div>
   );

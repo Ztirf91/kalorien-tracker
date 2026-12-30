@@ -3,6 +3,7 @@ import { Camera, Image as ImageIcon, PencilLine, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { AnalyzeProblem, toItems, useAnalyzer } from '../components/Analyzer';
 import { BottomBar, draftError, emptyItem, MealEditor, type Draft } from '../components/MealEditor';
+import { MalTeller } from '../components/Teller';
 import { H2, Notice, Title, useBlobUrl } from '../components/ui';
 import { AnalyzeError, shrink } from '../lib/analyze';
 import { addDays, dayKey, dayName, isDay } from '../lib/dates';
@@ -57,15 +58,14 @@ export function NewMeal({ tag }: { tag?: string }) {
   };
   const save = () => { const e = draftError(draft!); if (e) return setFehler(e); void store(); };
 
-  const head = (t: string) => (
-    <header className="flex items-center justify-between gap-2"><Title>{t}</Title><button className="icon -mr-2" aria-label="Abbrechen" onClick={back}><X /></button></header>
+  const head = (t: string, unter?: React.ReactNode) => (
+    <Title aktion={<button className="icon -mr-2" aria-label="Abbrechen" onClick={back}><X /></button>} unter={unter}>{t}</Title>
   );
 
   if (ai.busy)
     return (
       <div className="grid gap-5" aria-busy="true">
-        {head('Wird ausgewertet')}
-        {url && <div className="relative overflow-hidden rounded-[18px]"><img src={url} alt="Deine Mahlzeit" className="max-h-[55dvh] w-full object-cover" /><div className="pruefstreifen absolute inset-x-0 top-0 h-1/4 border-b-2 border-white bg-white/25" /></div>}
+        {head('Wird ausgewertet', <div className="pt-6 pb-2"><MalTeller url={url} /></div>)}
         <p role="status" className="text-center text-leise">Zutaten und Mengen werden geschätzt. Das dauert meist einige Sekunden.</p>
         <button className="knopf neben" onClick={ai.cancel}>Abbrechen</button>
       </div>
@@ -75,20 +75,19 @@ export function NewMeal({ tag }: { tag?: string }) {
     return (
       <div className="grid gap-4">
         {head(foto || text ? 'Stimmt das so?' : 'Selbst eintragen')}
-        {url && <img src={url} alt="Deine Mahlzeit" className="h-44 w-full rounded-[18px] object-cover" />}
+        {url && <img src={url} alt="Deine Mahlzeit" className="foto h-60" />}
         {ai.error && <AnalyzeProblem error={ai.error} onRetry={() => void ai.run({ bild: foto, text })} />}
-        {frage && (
+        <MealEditor draft={draft} onChange={(d) => { setDraft(d); setFehler(''); }} frage={frage && (
           <Notice>
             <p className="mb-2 font-medium">{frage.frage}</p>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {frage.antworten.map((a) => (
-                <button key={a} className="min-h-11 rounded-xl bg-white px-4 font-medium" onClick={() => { const t = `${text.trim()}${text.trim() ? '\n' : ''}${frage.frage} ${a}`; setText(t); void ai.run({ bild: foto, text: t }); }}>{a}</button>
+                <button key={a} className="min-h-11 rounded-full bg-white px-4 font-medium" onClick={() => { const t = `${text.trim()}${text.trim() ? '\n' : ''}${frage.frage} ${a}`; setText(t); void ai.run({ bild: foto, text: t }); }}>{a}</button>
               ))}
-              <button className="min-h-11 px-3 underline underline-offset-4" onClick={() => setFrage(null)}>Überspringen</button>
+              <button className="min-h-11 px-2 underline underline-offset-4" onClick={() => setFrage(null)}>Überspringen</button>
             </div>
           </Notice>
-        )}
-        <MealEditor draft={draft} onChange={(d) => { setDraft(d); setFehler(''); }} />
+        )} />
         <p role="alert" className="text-eiweiss empty:hidden">{fehler}</p>
         <BottomBar><button className="knopf haupt flex-1" disabled={saving} onClick={save}>Eintragen</button></BottomBar>
       </div>
@@ -97,9 +96,9 @@ export function NewMeal({ tag }: { tag?: string }) {
   return (
     <div className="grid gap-5">
       {head(foto ? 'Foto auswerten' : 'Mahlzeit eintragen')}
-      {day !== dayKey() && <p className="-mt-3 text-leise">Für {dayName(day)}</p>}
+      {day !== dayKey() && <p className="text-leise">Für {dayName(day)}</p>}
       {url ? (
-        <div className="relative"><img src={url} alt="Deine Mahlzeit" className="max-h-[45dvh] w-full rounded-[18px] object-cover" /><button className="icon absolute top-2 right-2 bg-white" aria-label="Foto entfernen" onClick={() => setFoto(undefined)}><X size={20} /></button></div>
+        <div className="relative"><img src={url} alt="Deine Mahlzeit" className="max-h-[45dvh] w-full rounded-3xl object-cover" /><button className="icon absolute top-2 right-2 bg-white" aria-label="Foto entfernen" onClick={() => setFoto(undefined)}><X size={20} /></button></div>
       ) : (
         <div className="grid grid-cols-2 gap-2">
           <label className="knopf haupt cursor-pointer px-3"><Camera size={20} aria-hidden />Kamera<input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => void take(e.target.files?.[0])} /></label>
@@ -118,10 +117,10 @@ export function NewMeal({ tag }: { tag?: string }) {
       {!foto && !!recent?.length && (
         <section className="grid gap-2">
           <H2>Noch einmal essen</H2>
-          <ul className="overflow-hidden rounded-[18px] bg-karte">
+          <ul>
             {recent.map((m) => (
               <li key={m.id} className="border-linie not-first:border-t">
-                <button className="flex min-h-14 w-full items-center justify-between gap-3 px-4 text-left" onClick={async () => { await repeatMeal(m, day, slotFor()); toast({ text: 'Eingetragen' }); back(); }}>
+                <button className="flex min-h-14 w-full items-center justify-between gap-3 text-left" onClick={async () => { await repeatMeal(m, day, slotFor()); toast({ text: 'Eingetragen' }); back(); }}>
                   <span className="line-clamp-2 font-medium">{m.titel}</span><span className="whitespace-nowrap text-leise tabular-nums">{n0(sumItems(m.items).kcal)} kcal</span>
                 </button>
               </li>

@@ -48,10 +48,10 @@ export function History() {
               {pick ? (
                 <a href={`#/heute/${pick.datum}`} className="flex items-center justify-between">
                   <span><span className="block font-semibold">{longDate(pick.datum)}</span><span className="text-leise">{pick.kcal ? `${n0(pick.kcal)} kcal. Eiweiß ${n0(pick.eiweiss)} g` : 'Nichts eingetragen'}</span></span>
-                  <span className="flex min-h-11 items-center font-medium text-tief">Ansehen<ChevronRight size={18} aria-hidden /></span>
+                  <span className="flex min-h-11 items-center font-medium text-kobalt">Ansehen<ChevronRight size={18} aria-hidden /></span>
                 </a>
               ) : (
-                <p><span className="font-zahl text-4xl font-semibold tracking-tight">{n0(s.schnitt.kcal)}</span> <span className="text-leise">kcal im Schnitt</span><span className="block text-leise">{s.eingetragen} von {s.moeglich} {s.moeglich === 1 ? 'Tag' : 'Tagen'} eingetragen{s.ohneHeute && ', ohne heute'}</span></p>
+                <p><span className="font-zahl text-5xl font-extrabold tracking-tight">{n0(s.schnitt.kcal)}</span> <span className="text-leise">kcal im Schnitt</span><span className="block text-leise">{s.eingetragen} von {s.moeglich} {s.moeglich === 1 ? 'Tag' : 'Tagen'} eingetragen{s.ohneHeute && ', ohne heute'}</span></p>
               )}
             </div>
             <KcalChart days={s.tage} ziel={ziel.kcal} selected={sel} onSelect={setSel} />
@@ -70,7 +70,7 @@ export function History() {
               {s.quellen.map((q) => (
                 <li key={q.name}>
                   <div className="mb-1 flex justify-between gap-3"><span className="min-w-0 truncate">{q.name}</span><span className="whitespace-nowrap tabular-nums">{n0(q.kcal)} kcal</span></div>
-                  <div className="h-2 rounded-r bg-blatt" style={{ width: `${Math.max(1, (q.kcal / s.quellen[0]!.kcal) * 100)}%` }} />
+                  <div className="h-2 rounded-full bg-kobalt" style={{ width: `${Math.max(1, (q.kcal / s.quellen[0]!.kcal) * 100)}%` }} />
                 </li>
               ))}
             </ol>

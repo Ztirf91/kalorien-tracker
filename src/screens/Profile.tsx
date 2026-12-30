@@ -40,7 +40,7 @@ export function ProfileScreen() {
     <div className="grid gap-5">
       <Title>Ziel und Daten</Title>
       <section className="karte grid gap-4">
-        <p><span className="font-zahl text-4xl font-semibold tracking-tight">{n0(ziel.kcal)}</span> <span className="text-leise">kcal am Tag</span></p>
+        <p><span className="font-zahl text-5xl font-extrabold tracking-tight">{n0(ziel.kcal)}</span> <span className="text-leise">kcal am Tag</span></p>
         <MacroBars ist={ziel} />
         {mode === 'kcal' ? (
           <form noValidate className="grid gap-3" onSubmit={async (e) => {
@@ -73,8 +73,8 @@ export function ProfileScreen() {
       <section className="karte grid gap-2">
         <H2>Sicherung</H2>
         <p className="text-leise">Deine Daten liegen nur auf diesem Handy. Sichere sie ab und zu, zum Beispiel vor einem Gerätewechsel.{sicher === false && ' Dein Browser hat den Speicher noch nicht dauerhaft zugesagt, das macht die Sicherung wichtiger.'}</p>
-        <button className="knopf neben" onClick={async () => deliver(`tellerblick-${dayKey()}.json`, await exportBackup(), 'application/json')}>Alles sichern</button>
-        <button className="knopf neben" onClick={async () => deliver(`tellerblick-${dayKey()}.csv`, await exportCsv(), 'text/csv;charset=utf-8')}>Tabelle für Excel</button>
+        <button className="knopf neben" onClick={async () => deliver(`kalorien-tracker-${dayKey()}.json`, await exportBackup(), 'application/json')}>Alles sichern</button>
+        <button className="knopf neben" onClick={async () => deliver(`kalorien-tracker-${dayKey()}.csv`, await exportCsv(), 'text/csv;charset=utf-8')}>Tabelle für Excel</button>
         <label className="knopf neben cursor-pointer">Sicherung einspielen<input type="file" accept="application/json,.json" className="sr-only" onChange={async (e) => {
           const el = e.target, f = el.files?.[0];
           if (!f) return;

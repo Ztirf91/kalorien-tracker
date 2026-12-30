@@ -19,6 +19,7 @@ export interface Meal {
 export interface Photo { id: string; blob: Blob }
 export interface Settings { id: 'ich'; profil?: Profile; code?: string }
 
+// Früherer Name der App. Nie ändern, sonst sind alle Einträge auf den Geräten unerreichbar.
 export const db = new Dexie('tellerblick') as Dexie & {
   meals: EntityTable<Meal, 'id'>;
   photos: EntityTable<Photo, 'id'>;

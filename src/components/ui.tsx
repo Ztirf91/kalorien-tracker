@@ -1,7 +1,9 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useId, useState, type ReactNode } from 'react';
-import { db } from '../lib/db';
+import { db, type Meal } from '../lib/db';
 import { n0, parseNum } from '../lib/format';
+import { sumItems } from '../lib/nutrition';
+import { Teller } from './Teller';
 
 export function Field({ label, error, hint, unit, ...p }: { label: string; error?: string; hint?: string; unit?: string } & React.InputHTMLAttributes<HTMLInputElement>) {
   const id = useId();
@@ -29,7 +31,7 @@ export function Choice<T extends string | number>({ label, options, value, onCha
       <legend className="mb-1.5 font-medium">{label}</legend>
       <div className="grid gap-2">
         {options.map((o) => (
-          <label key={o.value} className="chip flex cursor-pointer items-center py-2.5">
+          <label key={o.value} className="chip wahl flex cursor-pointer items-center py-2.5">
             <input type="radio" name={name} className="sr-only" checked={value === o.value} onChange={() => onChange(o.value)} />
             <span>{o.label}{o.sub && <span className="block text-sm font-normal">{o.sub}</span>}</span>
           </label>
@@ -49,23 +51,12 @@ export function useBlobUrl(blob: Blob | undefined) {
   }, [blob]);
   return url;
 }
-export function MealPhoto({ id, className }: { id: string; className: string }) {
-  const url = useBlobUrl(useLiveQuery(() => db.photos.get(id), [id])?.blob);
-  return url ? <img src={url} alt="" className={`object-cover ${className}`} /> : <div className={`bg-hell ${className}`} />;
-}
-
-export function Ring({ gegessen, ziel }: { gegessen: number; ziel: number }) {
-  const R = 84, U = 2 * Math.PI * R;
-  const part = ziel > 0 ? Math.min(1, gegessen / ziel) : 0;
-  const rest = Math.round(ziel) - Math.round(gegessen);
-  return (
-    <svg viewBox="0 0 200 200" className="mx-auto block w-52" role="img" aria-label={`${n0(gegessen)} von ${n0(ziel)} Kilokalorien, ${n0(Math.abs(rest))} ${rest >= 0 ? 'übrig' : 'über dem Ziel'}`}>
-      <circle cx="100" cy="100" r={R} fill="none" stroke="var(--color-linie)" strokeWidth="15" />
-      {part > 0 && <circle cx="100" cy="100" r={R} fill="none" stroke="var(--color-blatt)" strokeWidth="15" strokeLinecap="round" strokeDasharray={`${Math.max(0.5, part * U)} ${U}`} transform="rotate(-90 100 100)" style={{ transition: 'stroke-dasharray .5s ease-out' }} />}
-      <text x="100" y="106" textAnchor="middle" fontSize="50" fontWeight="650" letterSpacing="-1.5" fill="var(--color-tinte)" style={{ fontFamily: 'var(--font-zahl)' }}>{n0(Math.abs(rest))}</text>
-      <text x="100" y="130" textAnchor="middle" fontSize="15" fill="var(--color-leise)">{rest >= 0 ? 'kcal übrig' : 'kcal über Ziel'}</text>
-    </svg>
-  );
+/** Jede Mahlzeit liegt auf einem Teller: mit Foto oder mit einem Muster aus ihren Makros. */
+export function MealPlate({ meal, className }: { meal: Meal; className: string }) {
+  const url = useBlobUrl(useLiveQuery(async () => (meal.hatFoto ? db.photos.get(meal.id) : undefined), [meal.id, meal.hatFoto])?.blob);
+  return meal.hatFoto
+    ? <span aria-hidden className={`block rounded-full border-2 border-kobalt bg-white p-1 ${className}`}>{url && <img src={url} alt="" className="size-full rounded-full object-cover" />}</span>
+    : <Teller makros={sumItems(meal.items)} blaetter={12} className={className} />;
 }
 
 export const MACROS = [
@@ -74,18 +65,17 @@ export const MACROS = [
   { key: 'fett', label: 'Fett', farbe: 'var(--color-fett)' },
 ] as const;
 
+/** Drei Spalten statt drei Zeilen. Balken nur mit Ziel, sonst zeigt ein Punkt die Farbe auf dem Teller. */
 export function MacroBars({ ist, ziel }: { ist: Record<(typeof MACROS)[number]['key'], number>; ziel?: Record<(typeof MACROS)[number]['key'], number> }) {
   return (
-    <dl className="grid gap-3">
+    <dl className="grid grid-cols-3 gap-3">
       {MACROS.map((m) => (
-        <div key={m.key}>
-          <div className="mb-1 flex justify-between">
-            <dt>{m.label}</dt>
-            <dd className="tabular-nums"><b className="font-semibold">{n0(ist[m.key])}</b>{ziel && <span className="text-leise"> / {n0(ziel[m.key])}</span>} g</dd>
-          </div>
+        <div key={m.key} className="flex min-w-0 flex-col">
+          <dt className="flex items-center gap-1.5 text-[13px] text-leise">{!ziel && <span className="size-2 flex-none rounded-full" style={{ background: m.farbe }} />}{m.label}</dt>
+          <dd className="tabular-nums"><b className="font-zahl text-xl font-bold">{n0(ist[m.key])}</b><span className="text-sm text-leise">{ziel && ` / ${n0(ziel[m.key])}`} g</span></dd>
           {ziel && (
-            <div className="h-2 overflow-hidden rounded-full bg-linie">
-              <div className="h-full rounded-full" style={{ width: `${ziel[m.key] > 0 ? Math.min(100, (ist[m.key] / ziel[m.key]) * 100) : 0}%`, background: m.farbe, transition: 'width .5s ease-out' }} />
+            <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-linie">
+              <div className="h-full rounded-full" style={{ width: `${Math.min(100, (ist[m.key] / Math.max(1, ziel[m.key])) * 100)}%`, background: m.farbe }} />
             </div>
           )}
         </div>
@@ -95,5 +85,11 @@ export function MacroBars({ ist, ziel }: { ist: Record<(typeof MACROS)[number]['
 }
 
 export const Notice = ({ children }: { children: ReactNode }) => <div className="rounded-2xl bg-warnflaeche p-4 text-warntinte">{children}</div>;
-export const Title = ({ children }: { children: ReactNode }) => <h1 className="font-zahl text-[28px] leading-tight font-semibold tracking-tight">{children}</h1>;
-export const H2 = ({ children }: { children: ReactNode }) => <h2 className="text-lg font-semibold">{children}</h2>;
+/** Blaues Kopffeld bis zum Bildschirmrand. */
+export const Title = ({ children, aktion, unter }: { children: ReactNode; aktion?: ReactNode; unter?: ReactNode }) => (
+  <header className="band pb-6">
+    <div className="flex min-h-11 items-center justify-between gap-2"><h1 className="font-zahl text-[32px] leading-[1.05] font-extrabold tracking-tight">{children}</h1>{aktion}</div>
+    {unter}
+  </header>
+);
+export const H2 = ({ children }: { children: ReactNode }) => <h2 className="font-zahl text-xl font-bold">{children}</h2>;

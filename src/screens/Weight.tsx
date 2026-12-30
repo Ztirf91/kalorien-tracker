@@ -26,6 +26,16 @@ export function WeightScreen() {
   return (
     <div className="grid gap-5">
       <Title>Gewicht</Title>
+      {last && shown.length > 0 && (
+        <section className="karte grid gap-3">
+          <div>
+            <p><span className="font-zahl text-5xl font-extrabold tracking-tight">{n1(last.kg)}</span> <span className="text-leise">kg im Trend</span></p>
+            <p className="text-leise">{week === null ? 'Wieg dich ein paar Mal pro Woche, dann zeigt sich eine Richtung.' : Math.abs(week) < 0.1 ? 'Dein Gewicht ist in den letzten Wochen stabil.' : `Zuletzt ${week < 0 ? 'minus' : 'plus'} ${n1(Math.abs(week))} kg pro Woche.`}</p>
+          </div>
+          <WeightChart raw={shown} trend={trend} ziel={profil?.tempo ? profil.zielgewicht : undefined} />
+          <p className="text-sm text-leise">Punkte sind Messwerte, die Linie ist der Trend. Wasser und Salz lassen das Gewicht von Tag zu Tag schwanken, deshalb zählt die Linie.</p>
+        </section>
+      )}
       <form noValidate className="karte grid gap-3" onSubmit={async (e) => {
         e.preventDefault();
         if (kg === undefined || kg < 30 || kg > 350) return setErr('Gewicht zwischen 30 und 350 kg angeben');
@@ -39,20 +49,10 @@ export function WeightScreen() {
         </div>
         <button className="knopf haupt">Gewicht eintragen</button>
       </form>
-      {last && shown.length > 0 && (
-        <section className="karte grid gap-3">
-          <div>
-            <p><span className="font-zahl text-4xl font-semibold tracking-tight">{n1(last.kg)}</span> <span className="text-leise">kg im Trend</span></p>
-            <p className="text-leise">{week === null ? 'Wieg dich ein paar Mal pro Woche, dann zeigt sich eine Richtung.' : Math.abs(week) < 0.1 ? 'Dein Gewicht ist in den letzten Wochen stabil.' : `Zuletzt ${week < 0 ? 'minus' : 'plus'} ${n1(Math.abs(week))} kg pro Woche.`}</p>
-          </div>
-          <WeightChart raw={shown} trend={trend} ziel={profil?.tempo ? profil.zielgewicht : undefined} />
-          <p className="text-sm text-leise">Punkte sind Messwerte, die Linie ist der Trend. Wasser und Salz lassen das Gewicht von Tag zu Tag schwanken, deshalb zählt die Linie.</p>
-        </section>
-      )}
       {weights.length > 0 && (
         <section className="grid gap-2">
           <H2>Einträge</H2>
-          <ul className="rounded-[18px] bg-karte px-4">
+          <ul>
             {weights.toReversed().slice(0, 30).map((w) => (
               <li key={w.datum} className="flex items-center justify-between border-linie not-first:border-t">
                 <span>{longDate(w.datum)}</span>

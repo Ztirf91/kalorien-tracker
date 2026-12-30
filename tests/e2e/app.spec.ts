@@ -253,6 +253,10 @@ test('Verlauf, Gewicht, Sicherung', async ({ page }) => {
 for (const width of [320, 390, 768])
   test(`nichts ragt bei ${width} px über den Rand, Tasten sind groß genug`, async ({ page }) => {
     await page.setViewportSize({ width, height: 780 });
+    await page.goto('/');
+    // Innen statt am Dokument messen: overflow-x: clip verdeckt überbreite Inhalte.
+    await page.getByRole('button', { name: 'Ziel berechnen' }).waitFor();
+    expect(await page.evaluate(() => Math.max(...[...document.querySelectorAll('main input, main button, main label, main h1')].map((e) => e.getBoundingClientRect().right)) - innerWidth), 'Start').toBeLessThanOrEqual(0);
     await onboard(page);
     await page.goto('/#/profil');
     await page.getByLabel('Sicherung einspielen').setInputFiles({ name: 's.json', mimeType: 'application/json', buffer: Buffer.from(beispiel()) });
@@ -261,6 +265,7 @@ for (const width of [320, 390, 768])
       await page.goto(`/#/${r}`);
       await page.waitForTimeout(150);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), r).toBeLessThanOrEqual(0);
+      expect(await page.evaluate(() => Math.max(...[...document.querySelectorAll('main input:not(.sr-only), main button, main a, main h1, main h2, main dl')].map((e) => e.getBoundingClientRect().right)) - innerWidth), `${r}: Inhalt`).toBeLessThanOrEqual(0);
       const small = await page.evaluate(() => [...document.querySelectorAll('button, main a, nav a, label.knopf')].filter((e) => { const b = e.getBoundingClientRect(); return b.width > 0 && (b.height < 43.5 || b.width < 43.5); }).map((e) => e.textContent || e.getAttribute('aria-label')));
       expect(small, r).toEqual([]);
     }
