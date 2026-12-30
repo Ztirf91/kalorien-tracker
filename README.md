@@ -1,8 +1,34 @@
 # Tellerblick
 
-Kalorien-Tracker als PWA: Essen fotografieren, Mengen prüfen, Verlauf verstehen.
+Kalorien-Tracker fürs Handy: Essen fotografieren, die KI schätzt Mengen und Nährwerte, du korrigierst, fertig. Installierbar als PWA, ohne Konto, alle Einträge bleiben auf dem Gerät.
+
+| Tagebuch | Auswertung | Verlauf | Gewicht |
+|---|---|---|---|
+| ![Tagesstand mit Kalorienring und Makros](docs/tagebuch.png) | ![Geschätzte Mahlzeit mit Rückfrage und Kalorienspanne](docs/auswertung.png) | ![Kalorien der letzten 30 Tage](docs/verlauf.png) | ![Gewichtstrend mit Zielgewicht](docs/gewicht.png) |
+
+Die Screenshots zeigen Beispieldaten und einen gezeichneten Teller.
+
+## Funktionen
+
+- **Foto oder Text auswerten:** Die KI zerlegt die Mahlzeit in Zutaten mit Gramm und Nährwerten und stellt höchstens eine Rückfrage, wenn die Antwort viel ausmacht.
+- **Ehrliche Schätzung:** Statt nur einer Zahl gibt es eine Spanne, unsichere Zutaten sind markiert, jede Menge lässt sich korrigieren.
+- **Tagesziel** aus Körperdaten, Aktivität und gewünschtem Tempo, mit Schutz vor zu wenig Kalorien und Untergewicht.
+- **Verlauf und Gewichtstrend:** Aus Tagebuch und Waage schätzt die App nach einigen Wochen den tatsächlichen Verbrauch.
+- **Offline nutzbar:** Einträge von Hand gehen immer, Fotos lassen sich merken und später auswerten.
+- **Eigene Daten:** Sicherung als Datei, Export für Excel.
+
+## Technik
 
 React 19, TypeScript, Vite, Tailwind, Dexie (IndexedDB), Workbox, Zod, OpenAI Responses API, Vercel Functions, Vitest, Playwright.
+
+Einige Entscheidungen dahinter:
+
+- **Kein Nutzerkonto, keine Datenbank auf dem Server.** Tagebuch und Fotos liegen in IndexedDB. Zum Auswerten geht das Foto verkleinert und ohne Metadaten wie den Aufnahmeort über den Server an OpenAI.
+- **Der API-Key bleibt auf dem Server.** Eine einzige Function nimmt Anfragen an, geschützt durch Zugangscode und Limits.
+- **KI-Antworten werden geprüft.** Ein gemeinsames Zod-Schema legt das Format fest, danach fängt eine Plausibilitätsprüfung unmögliche Werte ab, etwa Kalorien, die nicht zu den Makros passen.
+- **Nährwerte pro 100 g.** So lassen sich Mengen ändern, ohne die KI noch einmal zu fragen.
+- **Gewichtstrend als lokale Regression** statt gleitendem Durchschnitt, der bei stetiger Abnahme hinterherhinkt.
+- **Tests ohne Kosten.** Unit- und Ablauf-Tests laufen gegen eine nachgebaute OpenAI-Schnittstelle, auch offline und auf 320 px Breite.
 
 ## Veröffentlichen
 
