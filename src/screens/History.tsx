@@ -8,15 +8,17 @@ import { db, saveProfile } from '../lib/db';
 import { n0, n1 } from '../lib/format';
 import { summarize } from '../lib/history';
 import { bmr, kcalFloor, KCAL_PER_KG, measuredNeed, sumItems, targetFor } from '../lib/nutrition';
-import { toast } from '../lib/toast';
+import { tageskompass } from '../lib/tageskompass';
+import { hideToast, toast } from '../lib/toast';
 
 export function History() {
   const [range, setRange] = useState(7);
   const [sel, setSel] = useState<string>();
+  const [manuell, setManuell] = useState('');
   const today = dayKey();
   const data = useLiveQuery(async () => ({
     meals: await db.meals.where('datum').aboveOrEqual(lastDays(90)[0]!).toArray(),
-    targets: await db.targets.toArray(), weights: await db.weights.toArray(), profil: (await db.settings.get('ich'))?.profil,
+    targets: await db.targets.toArray(), weights: await db.weights.toArray(), voll: (await db.volleTage.toArray()).map((t) => t.datum), profil: (await db.settings.get('ich'))?.profil,
   }), [today]);
   const s = useMemo(() => data && summarize(data.meals, data.targets, lastDays(range, today), today), [data, range, today]);
   const need = useMemo(() => {
@@ -29,6 +31,13 @@ export function History() {
   const ziel = targetFor(today, data.targets);
   if (!ziel || !data.profil) return null;
   const p = data.profil;
+  const kopieren = async () => {
+    const paket = tageskompass(data.meals, data.voll), n = paket.tage.length, text = JSON.stringify(paket);
+    setManuell('');
+    if (!n) return toast({ text: 'In den letzten 7 Tagen ist nichts eingetragen.' });
+    try { await navigator.clipboard.writeText(text); toast({ text: `Kopiert: ${n} ${n === 1 ? 'Tag' : 'Tage'}` }); }
+    catch { hideToast(); setManuell(text); }
+  };
   const pick = s.tage.find((d) => d.datum === sel);
   const vorschlag = need && Math.round(Math.max(need.bedarf - Math.min((p.tempo * KCAL_PER_KG) / 7, need.bedarf * 0.25), kcalFloor(p)) / 10) * 10;
   const plausibel = need && need.bedarf > bmr(p) * 0.9 && need.bedarf < bmr(p) * 2.6;
@@ -55,6 +64,12 @@ export function History() {
               )}
             </div>
             <KcalChart days={s.tage} ziel={ziel.kcal} selected={sel} onSelect={setSel} />
+            <button className="knopf neben" onClick={kopieren}>Für Tageskompass kopieren</button>
+            {manuell && (
+              <label className="grid gap-2"><span role="alert">Kopieren hat nicht geklappt. Tipp in den Text und kopier ihn selbst.</span>
+                <textarea readOnly rows={5} className="feld text-sm" value={manuell} onFocus={(e) => e.target.select()} />
+              </label>
+            )}
           </section>
 
           <section className="karte grid gap-3"><H2>Makros im Schnitt</H2><MacroBars ist={s.schnitt} ziel={ziel} /></section>

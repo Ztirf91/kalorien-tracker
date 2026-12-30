@@ -16,6 +16,8 @@ export interface Meal {
   hinweis?: string;
   hatFoto?: boolean;
 }
+/** Ein Eintrag heißt: Die Person hat den Tag selbst als vollständig markiert. */
+export interface VollerTag { datum: string }
 export interface Photo { id: string; blob: Blob }
 export interface Settings { id: 'ich'; profil?: Profile; code?: string }
 
@@ -26,8 +28,10 @@ export const db = new Dexie('tellerblick') as Dexie & {
   weights: EntityTable<Weight, 'datum'>;
   targets: EntityTable<Target, 'ab'>;
   settings: EntityTable<Settings, 'id'>;
+  volleTage: EntityTable<VollerTag, 'datum'>;
 };
 db.version(1).stores({ meals: 'id, datum, zeit', photos: 'id', weights: 'datum', targets: 'ab', settings: 'id' });
+db.version(2).stores({ volleTage: 'datum' });
 
 export const saveMeal = (meal: Meal, photo?: Blob) =>
   db.transaction('rw', db.meals, db.photos, async () => {
@@ -35,12 +39,18 @@ export const saveMeal = (meal: Meal, photo?: Blob) =>
     await db.meals.put({ ...meal, hatFoto: meal.hatFoto || !!photo });
   });
 export const deleteMeal = (id: string) =>
-  db.transaction('rw', db.meals, db.photos, async () => {
+  db.transaction('rw', db.meals, db.photos, db.volleTage, async () => {
     const meal = await db.meals.get(id);
     const photo = await db.photos.get(id);
     await db.meals.delete(id);
     await db.photos.delete(id);
-    return () => meal && saveMeal(meal, photo?.blob);
+    // Ein leerer Tag ist nicht mehr vollständig, sonst gälte die Markierung für spätere Einträge weiter.
+    const voll = meal && !(await db.meals.where('datum').equals(meal.datum).count()) ? await db.volleTage.get(meal.datum) : undefined;
+    if (voll) await db.volleTage.delete(voll.datum);
+    return async () => {
+      if (meal) await saveMeal(meal, photo?.blob);
+      if (voll) await db.volleTage.put(voll);
+    };
   });
 export const repeatMeal = (m: Meal, datum: string, slot: Slot) =>
   saveMeal({ id: uid(), datum, zeit: Date.now(), slot, titel: m.titel, quelle: 'wiederholt', items: m.items.map((i) => ({ ...i, id: uid() })) });

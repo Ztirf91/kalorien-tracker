@@ -17,7 +17,7 @@ Die Screenshots zeigen Beispieldaten und einen gezeichneten Teller.
 - **Tagesziel** aus Körperdaten, Aktivität und gewünschtem Tempo, mit Schutz vor zu wenig Kalorien und Untergewicht.
 - **Verlauf und Gewichtstrend:** Aus Tagebuch und Waage schätzt die App nach einigen Wochen den tatsächlichen Verbrauch.
 - **Offline nutzbar:** Einträge von Hand gehen immer, Fotos lassen sich merken und später auswerten.
-- **Eigene Daten:** Sicherung als Datei, Export für Excel.
+- **Eigene Daten:** Sicherung als Datei, Export für Excel, Tagessummen der letzten 7 Tage per Knopf in die Zwischenablage (für meinen Tagesplaner).
 
 ## Technik
 

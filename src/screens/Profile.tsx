@@ -89,7 +89,7 @@ export function ProfileScreen() {
       {del ? (
         <section className="karte grid gap-3">
           <p>Wirklich alles löschen? Mahlzeiten, Fotos, Gewicht und Ziel sind dann weg.</p>
-          <button className="knopf bg-eiweiss text-white" onClick={async () => { await Promise.all([db.meals.clear(), db.photos.clear(), db.weights.clear(), db.targets.clear(), db.settings.clear()]); location.hash = '#/heute'; }}>Alles löschen</button>
+          <button className="knopf bg-eiweiss text-white" onClick={async () => { await Promise.all([db.meals.clear(), db.photos.clear(), db.weights.clear(), db.targets.clear(), db.volleTage.clear(), db.settings.clear()]); location.hash = '#/heute'; }}>Alles löschen</button>
           <button className="knopf neben" onClick={() => setDel(false)}>Behalten</button>
         </section>
       ) : <button className="knopf text-eiweiss" onClick={() => setDel(true)}>Alle Daten löschen</button>}

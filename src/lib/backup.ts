@@ -28,6 +28,8 @@ const Backup = z.object({
     aktivitaet: z.union([z.literal(1.4), z.literal(1.55), z.literal(1.7), z.literal(1.85)]),
     tempo: z.union([z.literal(0), z.literal(0.25), z.literal(0.5)]),
   }).optional(),
+  // Fehlt in Sicherungen aus der Zeit vor dem Schalter „Tag vollständig“.
+  volleTage: z.array(z.object({ datum: day })).default([]),
   photos: z.array(z.object({ id: z.string(), bild: z.string().regex(/^data:image\/(jpeg|png|webp);base64,/) })),
 });
 
@@ -48,7 +50,7 @@ export async function exportBackup() {
   for (const p of await db.photos.toArray()) photos.push({ id: p.id, bild: await blobToDataUrl(p.blob) });
   return JSON.stringify({
     app: 'tellerblick', version: 1,
-    meals: await db.meals.toArray(), weights: await db.weights.toArray(), targets: await db.targets.toArray(),
+    meals: await db.meals.toArray(), weights: await db.weights.toArray(), targets: await db.targets.toArray(), volleTage: await db.volleTage.toArray(),
     profil: (await db.settings.get('ich'))?.profil, photos,
   });
 }
@@ -61,12 +63,13 @@ export async function importBackup(text: string) {
   if (!r.success) throw new Error('Die Sicherung ist beschädigt oder stammt aus einer anderen App.');
   const b = r.data;
   const photos = b.photos.map((p) => ({ id: p.id, blob: dataUrlToBlob(p.bild) }));
-  await db.transaction('rw', [db.meals, db.photos, db.weights, db.targets, db.settings], async () => {
-    await Promise.all([db.meals.clear(), db.photos.clear(), db.weights.clear(), db.targets.clear()]);
+  await db.transaction('rw', [db.meals, db.photos, db.weights, db.targets, db.volleTage, db.settings], async () => {
+    await Promise.all([db.meals.clear(), db.photos.clear(), db.weights.clear(), db.targets.clear(), db.volleTage.clear()]);
     await db.meals.bulkPut(b.meals);
     await db.photos.bulkPut(photos);
     await db.weights.bulkPut(b.weights);
     await db.targets.bulkPut(b.targets);
+    await db.volleTage.bulkPut(b.volleTage);
     const old = await db.settings.get('ich');
     await db.settings.put({ ...old, id: 'ich', profil: b.profil });
   });

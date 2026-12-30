@@ -50,6 +50,11 @@
   .chip:has(input:focus-visible), .knopf:has(input:focus-visible) { outline: 3px solid var(--color-kohlen); outline-offset: 2px; }
   .wahl { background: #fff; box-shadow: inset 0 0 0 1.5px #aab4dc; color: var(--color-tinte); }
   .wahl:has(input:checked) { box-shadow: none; }
+  .schalter { appearance: none; flex: none; width: 56px; height: 32px; border-radius: 999px; background: #aab4dc; padding: 4px; cursor: inherit; transition: background .15s; }
+  .schalter::before { content: ''; display: block; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform .15s; }
+  .schalter:checked { background: var(--color-kobalt); }
+  .schalter:checked::before { transform: translateX(24px); }
+  .schalter:disabled { opacity: .55; }
   .icon { width: 44px; height: 44px; border-radius: 999px; display: grid; place-items: center; flex: none; }
 }
 @keyframes stempeln { from { opacity: 0; } }

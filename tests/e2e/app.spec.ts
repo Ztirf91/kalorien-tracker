@@ -185,6 +185,44 @@ test('kaputtes Bild und Abbruch während der Auswertung', async ({ page }) => {
   await expect(page.getByLabel('Summe')).toHaveCount(0);
 });
 
+test('Übergabe an den Tageskompass', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await onboard(page);
+  await expect(page.getByRole('switch', { name: 'Tag vollständig' })).toHaveCount(0);
+  await page.goto('/#/profil');
+  await page.getByLabel('Sicherung einspielen').setInputFiles({ name: 's.json', mimeType: 'application/json', buffer: Buffer.from(beispiel()) });
+  await expect(page.getByText(/Mahlzeiten eingespielt/)).toBeVisible();
+  // Gestern ist vollständig, heute nicht, vor 5 Tagen steht nichts.
+  await page.getByRole('link', { name: 'Tagebuch' }).click();
+  await expect(page.getByRole('switch', { name: 'Tag vollständig' })).not.toBeChecked();
+  await page.getByRole('button', { name: 'Vorheriger Tag' }).click();
+  await page.getByText('Tag vollständig').click();
+  await expect(page.getByRole('switch', { name: 'Tag vollständig' })).toBeChecked();
+  await shot(page, '16-vollstaendig');
+  await page.reload();
+  await expect(page.getByRole('switch', { name: 'Tag vollständig' })).toBeChecked();
+
+  await page.getByRole('link', { name: 'Verlauf' }).click();
+  await page.getByRole('button', { name: '30 Tage' }).click();
+  await page.getByRole('button', { name: 'Für Tageskompass kopieren' }).click();
+  await expect(page.getByText('Kopiert: 6 Tage')).toBeVisible();
+  const text = await page.evaluate(() => navigator.clipboard.readText()), r = JSON.parse(text);
+  expect([r.typ, r.v, r.tage.length]).toEqual(['tellerblick', 1, 6]);
+  expect(r.tage.map((t: { vollstaendig: boolean }) => t.vollstaendig)).toEqual([false, false, false, false, true, false]);
+  const tage: string[] = await page.evaluate(() => [6, 5, 0].map((n) => { const d = new Date(); d.setDate(d.getDate() - n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }));
+  expect([r.tage[0].datum, r.tage[5].datum]).toEqual([tage[0], tage[2]]); expect(text).not.toContain(tage[1]);
+  for (const t of r.tage) {
+    expect(Object.keys(t)).toEqual(['datum', 'kcal', 'eiweiss_g', 'kohlenhydrate_g', 'fett_g', 'vollstaendig']);
+    for (const k of ['kcal', 'eiweiss_g', 'kohlenhydrate_g', 'fett_g']) expect(Number.isInteger(t[k]) && t[k] > 0).toBe(true);
+  }
+  // Zwischenablage gesperrt: Text zum Selbstkopieren
+  await page.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(new Error('gesperrt')); });
+  await page.getByRole('button', { name: 'Für Tageskompass kopieren' }).click();
+  await expect(page.getByLabel(/Kopieren hat nicht geklappt/)).toHaveValue(text);
+  await expect(page.getByText('Kopiert: 6 Tage')).toBeHidden();
+  await shot(page, '17-manuell');
+});
+
 /** 60 Tage Beispieldaten über den echten Import */
 const beispiel = () => {
   const key = (n: number) => { const d = new Date(); d.setDate(d.getDate() - n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };

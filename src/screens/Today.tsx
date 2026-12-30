@@ -13,9 +13,11 @@ export function Today({ tag }: { tag?: string }) {
   const day = isDay(tag) && tag <= today ? tag : today;
   const meals = useLiveQuery(() => db.meals.where('datum').equals(day).sortBy('zeit'), [day]);
   const targets = useLiveQuery(() => db.targets.toArray(), []);
+  const voll = useLiveQuery(async () => !!(await db.volleTage.get(day)), [day]);
   if (!meals || !targets) return null;
   const ziel = targetFor(day, targets);
   const sum = sumItems(meals.flatMap((m) => m.items));
+  const offen = meals.some((m) => m.offen);
   const rest = Math.round(ziel?.kcal ?? 0) - Math.round(sum.kcal);
   const nav = (d: string) => go(`heute/${d}`, true);
 
@@ -80,6 +82,13 @@ export function Today({ tag }: { tag?: string }) {
           </section>
         );
       })}
+
+      {meals.length > 0 && (
+        <label className={`flex min-h-14 items-center justify-between gap-4 border-t border-linie pt-4 ${offen ? '' : 'cursor-pointer'}`}>
+          <span><span className="block font-semibold">Tag vollständig</span><span className="text-sm text-leise">{offen ? 'Werte erst das gemerkte Foto aus.' : 'Alles eingetragen, was du gegessen hast.'}</span></span>
+          <input type="checkbox" role="switch" aria-label="Tag vollständig" className="schalter" disabled={offen} checked={!!voll && !offen} onChange={(e) => void (e.target.checked ? db.volleTage.put({ datum: day }) : db.volleTage.delete(day))} />
+        </label>
+      )}
     </div>
   );
 }
